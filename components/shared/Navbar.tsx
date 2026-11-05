@@ -2,35 +2,92 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useState } from 'react'
-import { Button } from '@/components/ui/button'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, ChevronDown, Eye, EyeOff, LogOut, Menu, X } from 'lucide-react'
+import { Button, buttonVariants } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { createClient } from '@/lib/supabase'
 import type { Profile } from '@/types'
 
 interface NavbarProps {
   profile: Profile | null
+  unreadCount?: number
 }
 
-const NAV_LINKS = [
+type NavLink = { href: string; label: string }
+
+// Always visible on desktop: the places people go most.
+const PRIMARY_LINKS: NavLink[] = [
   { href: '/dashboard', label: 'Pipeline' },
   { href: '/discover', label: 'Discover' },
   { href: '/matches', label: 'Matches' },
-  { href: '/dating/profile', label: 'Dating Profile' },
-  { href: '/notifications', label: 'Notifications' },
-  { href: '/safety', label: 'Safety' },
   { href: '/recovery', label: 'Recovery' },
-  { href: '/analytics', label: 'Analytics' },
-  { href: '/analyzer', label: 'Analyzer' },
   { href: '/advisor', label: 'AI Advisor' },
+]
+
+// Tucked under "More" on desktop.
+const SECONDARY_LINKS: NavLink[] = [
+  { href: '/analyzer', label: 'Analyzer' },
+  { href: '/analytics', label: 'Analytics' },
+  { href: '/dating/profile', label: 'Dating Profile' },
+  { href: '/safety', label: 'Safety' },
   { href: '/privacy', label: 'Privacy' },
+]
+
+// Grouped for the mobile menu so a long list stays scannable.
+const MOBILE_GROUPS: { title: string; links: NavLink[] }[] = [
+  {
+    title: 'Track',
+    links: [
+      { href: '/dashboard', label: 'Pipeline' },
+      { href: '/recovery', label: 'Recovery' },
+      { href: '/analytics', label: 'Analytics' },
+    ],
+  },
+  {
+    title: 'AI tools',
+    links: [
+      { href: '/advisor', label: 'AI Advisor' },
+      { href: '/analyzer', label: 'Analyzer' },
+    ],
+  },
+  {
+    title: 'Dating',
+    links: [
+      { href: '/discover', label: 'Discover' },
+      { href: '/matches', label: 'Matches' },
+      { href: '/dating/profile', label: 'Dating Profile' },
+    ],
+  },
+  {
+    title: 'Account',
+    links: [
+      { href: '/notifications', label: 'Notifications' },
+      { href: '/safety', label: 'Safety' },
+      { href: '/privacy', label: 'Privacy' },
+    ],
+  },
 ]
 
 const betaFeedbackUrl = process.env.NEXT_PUBLIC_BETA_FEEDBACK_URL
 
-export function Navbar({ profile }: NavbarProps) {
+function isActive(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`)
+}
+
+function linkClass(active: boolean) {
+  return `px-3 py-1.5 rounded-md text-sm whitespace-nowrap transition-colors ${
+    active ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
+  }`
+}
+
+export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
   const pathname = usePathname()
   const router = useRouter()
-  const supabase = createClient()
+  const [mobileOpen, setMobileOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+  const [signingOut, setSigningOut] = useState(false)
+  const moreRef = useRef<HTMLDivElement>(null)
   const [panicHidden, setPanicHidden] = useState(() =>
     typeof window !== 'undefined' && localStorage.getItem('breakupos-panic-hide') === 'true'
   )
@@ -38,6 +95,43 @@ export function Navbar({ profile }: NavbarProps) {
   useEffect(() => {
     document.documentElement.classList.toggle('panic-hide', panicHidden)
   }, [panicHidden])
+
+  // Close menus whenever the route changes. Adjusting state during render is
+  // the recommended way to react to a changed value without an extra effect pass.
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
+    setMobileOpen(false)
+    setMoreOpen(false)
+  }
+
+  // Escape closes menus; clicking outside closes "More".
+  useEffect(() => {
+    if (!mobileOpen && !moreOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileOpen(false)
+        setMoreOpen(false)
+      }
+    }
+    const onClick = (e: MouseEvent) => {
+      if (moreRef.current && !moreRef.current.contains(e.target as Node)) setMoreOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('mousedown', onClick)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('mousedown', onClick)
+    }
+  }, [mobileOpen, moreOpen])
+
+  // Prevent the page behind the mobile menu from scrolling.
+  useEffect(() => {
+    if (!mobileOpen) return
+    const previous = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = previous }
+  }, [mobileOpen])
 
   const togglePanic = () => {
     const next = !panicHidden
@@ -47,43 +141,80 @@ export function Navbar({ profile }: NavbarProps) {
   }
 
   const handleSignOut = async () => {
-    await supabase.auth.signOut()
+    setSigningOut(true)
+    await createClient().auth.signOut()
     router.push('/')
     router.refresh()
   }
 
+  const secondaryActive = SECONDARY_LINKS.some(link => isActive(pathname, link.href))
+  const unreadLabel = unreadCount > 9 ? '9+' : String(unreadCount)
+
   return (
-    <nav className="sticky top-0 z-50 border-b border-zinc-800 bg-zinc-950/90 backdrop-blur-sm">
-      <div className="max-w-7xl mx-auto px-4 min-h-14 flex flex-wrap items-center justify-between gap-3 py-2">
-        <Link href={profile ? '/dashboard' : '/'} className="font-bold text-white text-lg tracking-tight">
+    <nav aria-label="Main" className="sticky top-0 z-50 border-b border-zinc-800">
+      {/* Blur lives on its own layer: backdrop-filter on <nav> itself would become the
+          containing block for the fixed mobile menu and collapse it to the bar's height. */}
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-zinc-950/90 backdrop-blur-sm" />
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-pink-500 focus:px-3 focus:py-1.5 focus:text-sm focus:text-white"
+      >
+        Skip to content
+      </a>
+      <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+        <Link href={profile ? '/dashboard' : '/'} className="font-bold text-white text-lg tracking-tight shrink-0">
           Breakup<span className="text-pink-500">OS</span>
         </Link>
 
         {profile && (
-          <div className="flex max-w-full items-center gap-1 overflow-x-auto">
-            {NAV_LINKS.map(link => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`px-3 py-1.5 rounded-md text-sm transition-colors ${
-                  pathname.startsWith(link.href)
-                    ? 'bg-zinc-800 text-white'
-                    : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
-                }`}
+          <div className="hidden lg:flex items-center gap-1">
+            {PRIMARY_LINKS.map(link => {
+              const active = isActive(pathname, link.href)
+              return (
+                <Link key={link.href} href={link.href} aria-current={active ? 'page' : undefined} className={linkClass(active)}>
+                  {link.label}
+                </Link>
+              )
+            })}
+            <div ref={moreRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setMoreOpen(v => !v)}
+                aria-expanded={moreOpen}
+                aria-haspopup="true"
+                className={`${linkClass(secondaryActive)} inline-flex items-center gap-1`}
               >
-                {link.label}
-              </Link>
-            ))}
+                More
+                <ChevronDown className={`size-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
+              </button>
+              {moreOpen && (
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-zinc-800 bg-zinc-950 p-1 shadow-xl animate-in fade-in-0 zoom-in-95 duration-100">
+                  {SECONDARY_LINKS.map(link => {
+                    const active = isActive(pathname, link.href)
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={`block ${linkClass(active)}`}
+                      >
+                        {link.label}
+                      </Link>
+                    )
+                  })}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           {betaFeedbackUrl && (
             <a
               href={betaFeedbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+              className="hidden sm:inline text-xs font-medium text-zinc-400 transition-colors hover:text-white"
             >
               Feedback
             </a>
@@ -91,41 +222,128 @@ export function Navbar({ profile }: NavbarProps) {
           {profile ? (
             <>
               {profile.plan === 'free' && (
-                <Link href="/pricing">
-                  <Button size="sm" className="bg-pink-500 hover:bg-pink-600 text-white text-xs h-7">
-                    Upgrade
-                  </Button>
+                <Link
+                  href="/pricing"
+                  className={cn(buttonVariants({ size: 'sm' }), 'hidden sm:inline-flex bg-pink-500 hover:bg-pink-600 text-white text-xs h-7')}
+                >
+                  Upgrade
                 </Link>
               )}
               {profile.plan === 'pro' && (
-                <span className="text-xs text-cyan-400 font-medium">PRO</span>
+                <span className="hidden sm:inline text-xs text-cyan-400 font-medium">PRO</span>
               )}
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-zinc-400 hover:text-white text-xs"
+              <Link
+                href="/notifications"
+                aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+                aria-current={isActive(pathname, '/notifications') ? 'page' : undefined}
+                className={`relative inline-flex size-8 items-center justify-center rounded-md transition-colors ${
+                  isActive(pathname, '/notifications') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800/50 hover:text-white'
+                }`}
+              >
+                <Bell className="size-4" aria-hidden="true" />
+                {unreadCount > 0 && (
+                  <span className="absolute -right-0.5 -top-0.5 min-w-4 rounded-full bg-pink-500 px-1 text-center text-[10px] font-semibold leading-4 text-white">
+                    {unreadLabel}
+                  </span>
+                )}
+              </Link>
+              <button
+                type="button"
                 onClick={togglePanic}
+                aria-pressed={panicHidden}
+                title={panicHidden ? 'Show names' : 'Hide names (for shared screens)'}
+                aria-label={panicHidden ? 'Show names' : 'Hide names'}
+                className="inline-flex size-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800/50 hover:text-white"
               >
-                {panicHidden ? 'Show' : 'Hide'}
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                className="text-zinc-400 hover:text-white text-xs"
+                {panicHidden ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
+              </button>
+              <button
+                type="button"
                 onClick={handleSignOut}
+                disabled={signingOut}
+                title="Sign out"
+                aria-label="Sign out"
+                className="hidden lg:inline-flex size-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800/50 hover:text-white disabled:opacity-50"
               >
-                Sign out
-              </Button>
+                <LogOut className="size-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(v => !v)}
+                aria-expanded={mobileOpen}
+                aria-controls="mobile-nav"
+                aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
+                className="lg:hidden inline-flex size-8 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-800/50 hover:text-white"
+              >
+                {mobileOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
+              </button>
             </>
           ) : (
-            <Link href="/auth">
-              <Button size="sm" className="bg-pink-500 hover:bg-pink-600 text-white">
-                Get Started
-              </Button>
+            <Link href="/auth" className={cn(buttonVariants({ size: 'sm' }), 'bg-pink-500 hover:bg-pink-600 text-white')}>
+              Get Started
             </Link>
           )}
         </div>
       </div>
+
+      {profile && mobileOpen && (
+        <div
+          id="mobile-nav"
+          className="lg:hidden fixed inset-x-0 top-14 bottom-0 overflow-y-auto border-t border-zinc-800 bg-zinc-950 px-4 pb-8 pt-4 animate-in fade-in-0 slide-in-from-top-2 duration-150"
+        >
+          <div className="grid grid-cols-2 gap-x-4 gap-y-6">
+            {MOBILE_GROUPS.map(group => (
+              <div key={group.title}>
+                <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-zinc-500">{group.title}</p>
+                <div className="flex flex-col gap-0.5">
+                  {group.links.map(link => {
+                    const active = isActive(pathname, link.href)
+                    return (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        aria-current={active ? 'page' : undefined}
+                        className={`${linkClass(active)} py-2.5 text-base`}
+                      >
+                        {link.label}
+                        {link.href === '/notifications' && unreadCount > 0 && (
+                          <span className="ml-2 rounded-full bg-pink-500 px-1.5 text-xs font-semibold text-white">{unreadLabel}</span>
+                        )}
+                      </Link>
+                    )
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="mt-8 flex flex-col gap-2 border-t border-zinc-800 pt-6">
+            {profile.plan === 'free' && (
+              <Link href="/pricing" className={cn(buttonVariants(), 'w-full bg-pink-500 hover:bg-pink-600 text-white')}>
+                Upgrade to Pro
+              </Link>
+            )}
+            {betaFeedbackUrl && (
+              <a
+                href={betaFeedbackUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={cn(buttonVariants({ variant: 'outline' }), 'w-full border-zinc-700 text-zinc-300')}
+              >
+                Send feedback
+              </a>
+            )}
+            <Button
+              variant="ghost"
+              className="w-full text-zinc-400 hover:text-white"
+              onClick={handleSignOut}
+              disabled={signingOut}
+            >
+              <LogOut className="size-4" aria-hidden="true" />
+              {signingOut ? 'Signing out...' : 'Sign out'}
+            </Button>
+          </div>
+        </div>
+      )}
     </nav>
   )
 }

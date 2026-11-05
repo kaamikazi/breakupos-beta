@@ -59,7 +59,7 @@ export default async function MatchChatPage({ params }: MatchChatPageProps) {
   const blockedByCurrentUser = typedBlocks.some(block => block.blocker_user_id === user.id && block.blocked_user_id === otherUserId)
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6">
         <Link href="/matches" className="text-sm text-zinc-400 hover:text-white">Back to matches</Link>
         <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl">Chat with {otherProfile.display_name}</h1>
@@ -105,6 +105,6 @@ export default async function MatchChatPage({ params }: MatchChatPageProps) {
           isPro={isPro}
         />
       </div>
-    </main>
+    </div>
   )
 }

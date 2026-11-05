@@ -21,6 +21,12 @@ const INTERACTION_ICONS: Record<InteractionType, string> = {
   stage_change: '➡',
 }
 
+const INTERACTION_LABELS = Object.fromEntries(
+  (Object.entries(INTERACTION_ICONS) as [InteractionType, string][]).map(([type, icon]) => [type, `${icon} ${type.replace(/_/g, ' ')}`])
+) as Record<InteractionType, string>
+
+const SENTIMENT_LABELS: Record<Sentiment, string> = { positive: 'Positive', neutral: 'Neutral', negative: 'Negative' }
+
 interface AddInteractionFormProps {
   situationId: string
   onAdded: (interaction: Interaction) => void
@@ -76,14 +82,14 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
       <div className="grid grid-cols-2 gap-3">
         <div>
           <label className="text-xs text-zinc-400 mb-1 block">Type</label>
-          <Select value={form.type} onValueChange={v => setForm(f => ({ ...f, type: v as InteractionType }))}>
+          <Select items={INTERACTION_LABELS} value={form.type} onValueChange={v => setForm(f => ({ ...f, type: v as InteractionType }))}>
             <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="bg-zinc-900 border-zinc-700">
-              {(Object.entries(INTERACTION_ICONS) as [InteractionType, string][]).map(([type, icon]) => (
+              {(Object.keys(INTERACTION_LABELS) as InteractionType[]).map(type => (
                 <SelectItem key={type} value={type} className="text-white">
-                  {icon} {type.replace(/_/g, ' ')}
+                  {INTERACTION_LABELS[type]}
                 </SelectItem>
               ))}
             </SelectContent>
@@ -91,7 +97,7 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
         </div>
         <div>
           <label className="text-xs text-zinc-400 mb-1 block">Sentiment</label>
-          <Select value={form.sentiment} onValueChange={v => setForm(f => ({ ...f, sentiment: v as Sentiment }))}>
+          <Select items={SENTIMENT_LABELS} value={form.sentiment} onValueChange={v => setForm(f => ({ ...f, sentiment: v as Sentiment }))}>
             <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm">
               <SelectValue />
             </SelectTrigger>
@@ -116,6 +122,7 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
         <label className="text-xs text-zinc-400 mb-1 block">Note (optional)</label>
         <Input
           placeholder="What happened?"
+          autoFocus
           value={form.note}
           onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
           className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm"

@@ -27,7 +27,7 @@ export default async function AdminReportsPage() {
   }))
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6">
         <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Admin only</p>
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Dating reports moderation</h1>
@@ -36,6 +36,6 @@ export default async function AdminReportsPage() {
         </p>
       </div>
       <AdminReportsClient initialReports={enrichedReports as AdminReport[]} />
-    </main>
+    </div>
   )
 }

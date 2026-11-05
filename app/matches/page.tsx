@@ -27,9 +27,9 @@ export default async function MatchesPage() {
 
   if (error) {
     return (
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <div className="mx-auto max-w-5xl px-4 py-8">
         <EmptyState icon="!" title="Matches could not load" description={error.message} />
-      </main>
+      </div>
     )
   }
 
@@ -54,7 +54,7 @@ export default async function MatchesPage() {
   )
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Matches</p>
@@ -118,6 +118,6 @@ export default async function MatchesPage() {
           })}
         </div>
       )}
-    </main>
+    </div>
   )
 }

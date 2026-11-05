@@ -33,9 +33,22 @@ export function SituationCard({ situation }: SituationCardProps) {
   const vibeColor = VIBE_COLORS[situation.vibe as Vibe]
   const topRedFlag = situation.red_flags?.[0]
 
+  const href = `/situation/${situation.id}`
+
   const handleClick = () => {
     if (isDragging) return
-    router.push(`/situation/${situation.id}`)
+    router.push(href)
+  }
+
+  // Warm the route on hover/focus so opening a card feels instant.
+  const prefetch = () => router.prefetch(href)
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    listeners?.onKeyDown?.(e)
+    if (e.key === 'Enter' && !isDragging) {
+      e.preventDefault()
+      router.push(href)
+    }
   }
 
   return (
@@ -45,7 +58,11 @@ export function SituationCard({ situation }: SituationCardProps) {
       {...attributes}
       {...listeners}
       onClick={handleClick}
-      className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 cursor-pointer hover:border-zinc-600 transition-all select-none group"
+      onKeyDown={handleKeyDown}
+      onPointerEnter={prefetch}
+      onFocus={prefetch}
+      aria-label={`${situation.name}, compatibility ${situation.compatibility}. Press Enter to open, Space to move.`}
+      className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 cursor-pointer hover:border-zinc-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 transition-all select-none group outline-none focus-visible:ring-2 focus-visible:ring-pink-500/60 touch-manipulation"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 mb-2">

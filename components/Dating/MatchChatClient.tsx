@@ -106,12 +106,19 @@ export function MatchChatClient({
     if (!trimmed || blocked) return
     setSending(true)
     setError(null)
-    const response = await fetch(`/api/dating/matches/${matchId}/messages`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ body: trimmed }),
-    })
-    setSending(false)
+    let response: Response
+    try {
+      response = await fetch(`/api/dating/matches/${matchId}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ body: trimmed }),
+      })
+    } catch {
+      setError('You appear to be offline. Your message was not sent.')
+      return
+    } finally {
+      setSending(false)
+    }
     if (!response.ok) {
       const payload = await response.json().catch(() => null)
       setError(typeof payload?.error === 'string' ? payload.error : 'Could not send message.')
@@ -286,13 +293,24 @@ export function MatchChatClient({
                   value={body}
                   onChange={event => setBody(event.target.value.slice(0, CHAT_MESSAGE_MAX_LENGTH))}
                   placeholder="Write a message..."
+                  aria-label="Message"
                   className="min-h-20 flex-1"
+                  onKeyDown={event => {
+                    // Enter sends, Shift+Enter adds a new line (skip while an IME is composing).
+                    if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
+                      event.preventDefault()
+                      if (!sending && body.trim()) event.currentTarget.form?.requestSubmit()
+                    }
+                  }}
                 />
                 <Button type="submit" disabled={sending || !body.trim()} className="bg-pink-500 text-white hover:bg-pink-600 sm:self-end">
                   <Send className="mr-2 size-4" /> {sending ? 'Sending...' : 'Send'}
                 </Button>
               </div>
-              <p className="mt-2 text-xs text-zinc-500">{body.length}/{CHAT_MESSAGE_MAX_LENGTH}</p>
+              <p className="mt-2 flex justify-between gap-3 text-xs text-zinc-500">
+                <span className="hidden sm:inline">Enter to send · Shift+Enter for a new line</span>
+                <span>{body.length}/{CHAT_MESSAGE_MAX_LENGTH}</span>
+              </p>
             </form>
           )}
         </CardContent>

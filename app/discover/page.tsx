@@ -21,7 +21,7 @@ export default async function DiscoverPage() {
   }
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Discover</p>
@@ -38,6 +38,6 @@ export default async function DiscoverPage() {
         </div>
       )}
       <DiscoveryFeed />
-    </main>
+    </div>
   )
 }

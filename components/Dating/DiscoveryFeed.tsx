@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { toast } from 'sonner'
 import { Copy, Heart, Shield, Sparkles, X } from 'lucide-react'
@@ -114,12 +114,19 @@ export function DiscoveryFeed() {
     const body = type === 'report'
       ? { target_user_id: currentProfile.user_id, reason: reportReason, details: reportDetails }
       : { target_user_id: currentProfile.user_id }
-    const response = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    })
-    setActing(false)
+    let response: Response
+    try {
+      response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+      })
+    } catch {
+      setError('Network error. Check your connection and try again.')
+      return
+    } finally {
+      setActing(false)
+    }
     if (!response.ok) {
       const payload = await response.json().catch(() => null)
       setError(typeof payload?.error === 'string' ? payload.error : 'Action failed.')
@@ -135,6 +142,26 @@ export function DiscoveryFeed() {
     if (payload?.like_limit) setLikeLimit(payload.like_limit)
     advance()
   }
+
+  // Keyboard shortcuts: ← pass, → like (ignored while typing in a field).
+  const onShortcut = useEffectEvent((event: KeyboardEvent) => {
+    const target = event.target as HTMLElement | null
+    if (target?.closest('input, textarea, select, [contenteditable="true"], [role="listbox"]')) return
+    if (event.metaKey || event.ctrlKey || event.altKey || !currentProfile || acting) return
+    if (event.key === 'ArrowLeft') {
+      event.preventDefault()
+      void act('pass')
+    } else if (event.key === 'ArrowRight' && !(likeLimit && !likeLimit.canLike)) {
+      event.preventDefault()
+      void act('like')
+    }
+  })
+
+  useEffect(() => {
+    const handler = (event: KeyboardEvent) => onShortcut(event)
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [])
 
   const generateIcebreaker = async () => {
     if (!currentProfile || !isPro) return
@@ -211,6 +238,7 @@ export function DiscoveryFeed() {
               {likeLimit.limit === null ? 'Pro likes: unlimited today' : `${likeLimit.remaining ?? 0}/${likeLimit.limit} likes remaining today`}
             </div>
           )}
+          <p className="hidden text-xs text-zinc-600 sm:block">Tip: use ← to pass and → to like.</p>
           <div className="grid grid-cols-2 gap-3">
             <Button disabled={acting} variant="outline" onClick={() => act('pass')} className="border-zinc-700 text-zinc-300">
               <X className="mr-2 size-4" /> Pass

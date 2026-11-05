@@ -3,8 +3,14 @@ import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { SituationDetailClient } from './SituationDetailClient'
 import type { Situation, Interaction, AIAdvice, Profile } from '@/types'
 
-export default async function SituationPage({ params }: { params: Promise<{ id: string }> }) {
-  const { id } = await params
+export default async function SituationPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ tab?: string | string[] }>
+}) {
+  const [{ id }, { tab }] = await Promise.all([params, searchParams])
   const supabase = await createServerSupabaseClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -30,6 +36,7 @@ export default async function SituationPage({ params }: { params: Promise<{ id: 
       interactions={(interactions ?? []) as Interaction[]}
       advice={(advice ?? []) as AIAdvice[]}
       profile={(profile ?? null) as unknown as Profile}
+      initialTab={typeof tab === 'string' ? tab : undefined}
     />
   )
 }

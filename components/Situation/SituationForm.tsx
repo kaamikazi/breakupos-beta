@@ -8,11 +8,30 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { VibeSelector } from './VibeSelector'
-import { STAGES } from '@/types'
+import { STAGES, STAGE_SELECT_ITEMS } from '@/types'
 import type { Stage, Vibe, ContactMethod } from '@/types'
 import { toast } from 'sonner'
 
+const CONTACT_METHODS: ContactMethod[] = ['instagram', 'tinder', 'hinge', 'bumble', 'irl', 'twitter', 'discord', 'other']
+const CONTACT_METHOD_LABELS: Record<ContactMethod, string> = {
+  instagram: 'Instagram', tinder: 'Tinder', hinge: 'Hinge', bumble: 'Bumble',
+  irl: 'In real life', twitter: 'Twitter / X', discord: 'Discord', other: 'Other',
+}
+
 const EMOJI_OPTIONS = ['🧑', '👩', '👨', '🧕', '👱', '🧔', '👼', '🦋', '🌹', '💀', '👾', '🤡']
+
+function initialForm() {
+  return {
+    name: '',
+    avatar_emoji: '🧑',
+    stage: 'orbiting' as Stage,
+    emotional_invest: 5,
+    vibe: 'warm' as Vibe,
+    contact_method: 'irl' as ContactMethod,
+    first_contact: '',
+    notes: '',
+  }
+}
 
 interface SituationFormProps {
   open: boolean
@@ -22,16 +41,7 @@ interface SituationFormProps {
 export function SituationForm({ open, onClose }: SituationFormProps) {
   const router = useRouter()
   const [loading, setLoading] = useState(false)
-  const [form, setForm] = useState({
-    name: '',
-    avatar_emoji: '🧑',
-    stage: 'orbiting' as Stage,
-    emotional_invest: 5,
-    vibe: 'warm' as Vibe,
-    contact_method: 'irl' as ContactMethod,
-    first_contact: '',
-    notes: '',
-  })
+  const [form, setForm] = useState(() => initialForm())
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -43,6 +53,7 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           ...form,
+          name: form.name.trim(),
           first_contact: form.first_contact || null,
         }),
       })
@@ -51,7 +62,8 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
         toast.error(data.error ?? 'Failed to create situation')
         return
       }
-      toast.success(`${form.name} added to the pipeline.`)
+      toast.success(`${form.name.trim()} added to the pipeline.`)
+      setForm(initialForm())
       router.push(`/situation/${data.id}`)
       onClose()
     } catch {
@@ -63,7 +75,7 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="bg-zinc-950 border-zinc-800 text-white max-w-lg">
+      <DialogContent className="bg-zinc-950 border-zinc-800 text-white sm:max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-white">New Situation</DialogTitle>
         </DialogHeader>
@@ -89,6 +101,8 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="Their name or a codename"
+                autoFocus
+                maxLength={80}
                 className="bg-zinc-900 border-zinc-700 text-white h-9"
                 required
               />
@@ -99,7 +113,7 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label className="text-zinc-400 text-xs mb-1 block">Stage</Label>
-              <Select value={form.stage} onValueChange={v => setForm(f => ({ ...f, stage: v as Stage }))}>
+              <Select items={STAGE_SELECT_ITEMS} value={form.stage} onValueChange={v => setForm(f => ({ ...f, stage: v as Stage }))}>
                 <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
@@ -114,13 +128,13 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
             </div>
             <div>
               <Label className="text-zinc-400 text-xs mb-1 block">How you met</Label>
-              <Select value={form.contact_method} onValueChange={v => setForm(f => ({ ...f, contact_method: v as ContactMethod }))}>
+              <Select items={CONTACT_METHOD_LABELS} value={form.contact_method} onValueChange={v => setForm(f => ({ ...f, contact_method: v as ContactMethod }))}>
                 <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="bg-zinc-900 border-zinc-700">
-                  {['instagram', 'tinder', 'hinge', 'bumble', 'irl', 'twitter', 'discord', 'other'].map(m => (
-                    <SelectItem key={m} value={m} className="text-white capitalize">{m}</SelectItem>
+                  {CONTACT_METHODS.map(m => (
+                    <SelectItem key={m} value={m} className="text-white">{CONTACT_METHOD_LABELS[m]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -165,7 +179,7 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
             </Button>
             <Button
               type="submit"
-              disabled={loading}
+              disabled={loading || !form.name.trim()}
               className="bg-pink-500 hover:bg-pink-600 text-white"
             >
               {loading ? 'Adding...' : 'Add to Pipeline'}

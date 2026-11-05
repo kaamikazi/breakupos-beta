@@ -18,6 +18,19 @@ const QUICK_PROMPTS: { label: string; question: string; type: AdviceType; mode: 
   { label: 'Exit strategy', question: 'How do I exit this cleanly without drama?', type: 'exit_strategy', mode: 'advice' },
 ]
 
+const TONE_LABELS: Record<AdvisorTone, string> = {
+  gentle: 'Gentle',
+  brutal: 'Brutal',
+  therapist: 'Therapist-ish',
+  best_friend: 'Best friend',
+}
+
+const MODE_LABELS: Record<AdvisorMode, string> = {
+  advice: 'Advice',
+  draft_reply: 'Draft my reply',
+  analyze_message: 'Analyze this message',
+}
+
 interface AdvisorChatProps {
   situationId: string
   isPro: boolean
@@ -78,7 +91,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label className="text-xs text-zinc-400 mb-1 block">Tone</label>
-            <Select value={tone} onValueChange={v => setTone(v as AdvisorTone)}>
+            <Select items={TONE_LABELS} value={tone} onValueChange={v => setTone(v as AdvisorTone)}>
               <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white">
                 <SelectValue />
               </SelectTrigger>
@@ -93,6 +106,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
           <div>
             <label className="text-xs text-zinc-400 mb-1 block">Mode</label>
             <Select
+              items={MODE_LABELS}
               value={mode}
               onValueChange={v => {
                 const nextMode = v as AdvisorMode
@@ -149,10 +163,14 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
             className="bg-zinc-900 border-zinc-700 text-white text-sm resize-none"
             rows={3}
             onKeyDown={e => {
-              if (e.key === 'Enter' && e.metaKey) askAdvisor(question, adviceType)
+              if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault()
+                if (!loading) askAdvisor(question, adviceType)
+              }
             }}
           />
-          <div className="flex justify-end">
+          <div className="flex items-center justify-between gap-3">
+            <span className="hidden text-xs text-zinc-600 sm:inline">Ctrl/⌘ + Enter to send</span>
             <Button
               onClick={() => askAdvisor(question, adviceType)}
               disabled={loading || !question.trim()}

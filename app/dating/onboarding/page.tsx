@@ -17,7 +17,7 @@ export default async function DatingOnboardingPage() {
   if (profile?.onboarding_completed) redirect('/dating/profile')
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-8">
+    <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mx-auto mb-6 max-w-3xl text-center">
         <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Dating onboarding</p>
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Build a safer, clearer dating profile</h1>
@@ -26,6 +26,6 @@ export default async function DatingOnboardingPage() {
         </p>
       </div>
       <DatingOnboardingClient />
-    </main>
+    </div>
   )
 }

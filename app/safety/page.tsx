@@ -29,7 +29,7 @@ const sections = [
 
 export default function SafetyPage() {
   return (
-    <main className="mx-auto max-w-4xl px-4 py-8">
+    <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-8">
         <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Safety Center</p>
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Date with clarity, not pressure</h1>
@@ -48,6 +48,6 @@ export default function SafetyPage() {
       <div className="mt-6 rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm text-cyan-100">
         Need data controls? Visit <Link href="/privacy" className="font-medium underline">Privacy</Link> to export or delete your data.
       </div>
-    </main>
+    </div>
   )
 }

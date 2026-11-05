@@ -7,6 +7,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
 import { CompatibilityRing } from '@/components/shared/CompatibilityRing'
 import { StageBadge } from '@/components/shared/StageBadge'
 import { HeartMeter } from '@/components/shared/HeartMeter'
@@ -18,7 +20,7 @@ import { CompatibilityBreakdown } from '@/components/Situation/CompatibilityBrea
 import { NoContactPanel } from '@/components/Recovery/NoContactPanel'
 import { SituationTimeline } from '@/components/Situation/SituationTimeline'
 import { GenerateReportButton } from '@/components/Reports/GenerateReportButton'
-import { STAGES, VIBE_COLORS } from '@/types'
+import { STAGES, STAGE_SELECT_ITEMS, VIBE_COLORS } from '@/types'
 import type { Situation, Interaction, AIAdvice, Profile, Stage, Vibe } from '@/types'
 import { toast } from 'sonner'
 import { useDebounceValue } from 'usehooks-ts'
@@ -29,6 +31,17 @@ interface SituationDetailClientProps {
   interactions: Interaction[]
   advice: AIAdvice[]
   profile: Profile
+  initialTab?: string
+}
+
+const TABS = ['overview', 'interactions', 'recovery', 'advisor', 'settings'] as const
+type SaveStatus = 'idle' | 'saving' | 'saved' | 'error'
+
+function SaveIndicator({ status }: { status: SaveStatus }) {
+  if (status === 'idle') return null
+  const text = status === 'saving' ? 'Saving…' : status === 'saved' ? 'Saved' : 'Couldn’t save — keep this tab open and try again'
+  const color = status === 'error' ? 'text-red-400' : status === 'saved' ? 'text-emerald-400' : 'text-zinc-500'
+  return <span className={`text-xs ${color}`} role="status" aria-live="polite">{text}</span>
 }
 
 export function SituationDetailClient({
@@ -36,12 +49,19 @@ export function SituationDetailClient({
   interactions: initialInteractions,
   advice,
   profile,
+  initialTab,
 }: SituationDetailClientProps) {
   const router = useRouter()
   const [situation, setSituation] = useState(initialSituation)
   const [interactions, setInteractions] = useState(initialInteractions)
-  const [saving, setSaving] = useState(false)
+  const [notesStatus, setNotesStatus] = useState<SaveStatus>('idle')
+  const [vaultStatus, setVaultStatus] = useState<SaveStatus>('idle')
   const [deleting, setDeleting] = useState(false)
+  const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [deleteConfirmText, setDeleteConfirmText] = useState('')
+  const [tab, setTab] = useState<string>(
+    initialTab && (TABS as readonly string[]).includes(initialTab) ? initialTab : 'overview'
+  )
   const [notes, setNotes] = useState(initialSituation.notes ?? '')
   const [vault, setVault] = useState(initialSituation.private_vault ?? '')
   const [debouncedNotes] = useDebounceValue(notes, 500)
@@ -56,15 +76,16 @@ export function SituationDetailClient({
       return
     }
     const save = async () => {
-      setSaving(true)
+      setNotesStatus('saving')
       try {
-        await fetch(`/api/situations/${situation.id}`, {
+        const res = await fetch(`/api/situations/${situation.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ notes: debouncedNotes }),
         })
-      } finally {
-        setSaving(false)
+        setNotesStatus(res.ok ? 'saved' : 'error')
+      } catch {
+        setNotesStatus('error')
       }
     }
     save()
@@ -76,19 +97,41 @@ export function SituationDetailClient({
       return
     }
     const save = async () => {
-      setSaving(true)
+      setVaultStatus('saving')
       try {
-        await fetch(`/api/situations/${situation.id}`, {
+        const res = await fetch(`/api/situations/${situation.id}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ private_vault: debouncedVault }),
         })
-      } finally {
-        setSaving(false)
+        setVaultStatus(res.ok ? 'saved' : 'error')
+      } catch {
+        setVaultStatus('error')
       }
     }
     save()
   }, [debouncedVault, situation.id])
+
+  // Warn before leaving while typed notes haven't been sent yet.
+  const hasPendingText = notes !== debouncedNotes || vault !== debouncedVault
+    || notesStatus === 'saving' || vaultStatus === 'saving'
+  useEffect(() => {
+    if (!hasPendingText) return
+    const onBeforeUnload = (e: BeforeUnloadEvent) => { e.preventDefault() }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [hasPendingText])
+
+  // Keep the selected tab in the URL so refresh / share / back return to it,
+  // without triggering a server round-trip.
+  const handleTabChange = (value: unknown) => {
+    const next = String(value)
+    setTab(next)
+    const url = new URL(window.location.href)
+    if (next === 'overview') url.searchParams.delete('tab')
+    else url.searchParams.set('tab', next)
+    window.history.replaceState(window.history.state, '', url)
+  }
 
   const updateSituation = useCallback(async (updates: Partial<Situation>) => {
     setSituation(prev => ({ ...prev, ...updates }))
@@ -101,17 +144,26 @@ export function SituationDetailClient({
       if (!res.ok) throw new Error()
       const updated = await res.json()
       setSituation(updated)
+      return true
     } catch {
       toast.error('Failed to save')
+      return false
     }
   }, [situation.id])
 
   const updateSituationAsync = useCallback(async (updates: Partial<Situation>) => {
-    return updateSituation(updates)
+    await updateSituation(updates)
   }, [updateSituation])
 
+  // Commit the slider value once the user lets go (mouse, touch, or keyboard).
+  const committedInvest = useRef(initialSituation.emotional_invest)
+  const commitInvestment = (value: number) => {
+    if (value === committedInvest.current) return
+    committedInvest.current = value
+    void updateSituation({ emotional_invest: value })
+  }
+
   const handleDelete = async () => {
-    if (!confirm(`Delete ${situation.name} permanently? This cannot be undone.`)) return
     setDeleting(true)
     try {
       const res = await fetch(`/api/situations/${situation.id}`, {
@@ -120,7 +172,9 @@ export function SituationDetailClient({
       })
       if (!res.ok) throw new Error()
       toast.success('Situation deleted')
+      setConfirmDeleteOpen(false)
       router.push('/dashboard')
+      router.refresh()
     } catch {
       toast.error('Failed to delete')
       setDeleting(false)
@@ -176,13 +230,13 @@ export function SituationDetailClient({
       </div>
 
       {/* Tabs */}
-      <Tabs defaultValue="overview">
-        <TabsList className="bg-zinc-900 border border-zinc-800 mb-6">
-          <TabsTrigger value="overview" className="data-[state=active]:bg-zinc-800">Overview</TabsTrigger>
-          <TabsTrigger value="interactions" className="data-[state=active]:bg-zinc-800">Timeline</TabsTrigger>
-          <TabsTrigger value="recovery" className="data-[state=active]:bg-zinc-800">Recovery</TabsTrigger>
-          <TabsTrigger value="advisor" className="data-[state=active]:bg-zinc-800">AI Advisor</TabsTrigger>
-          <TabsTrigger value="settings" className="data-[state=active]:bg-zinc-800">Settings</TabsTrigger>
+      <Tabs value={tab} onValueChange={handleTabChange}>
+        <TabsList className="bg-zinc-900 border border-zinc-800 mb-6 max-w-full overflow-x-auto justify-start">
+          <TabsTrigger value="overview" className="data-active:bg-zinc-800">Overview</TabsTrigger>
+          <TabsTrigger value="interactions" className="data-active:bg-zinc-800">Timeline</TabsTrigger>
+          <TabsTrigger value="recovery" className="data-active:bg-zinc-800">Recovery</TabsTrigger>
+          <TabsTrigger value="advisor" className="data-active:bg-zinc-800">AI Advisor</TabsTrigger>
+          <TabsTrigger value="settings" className="data-active:bg-zinc-800">Settings</TabsTrigger>
         </TabsList>
 
         {/* Overview tab */}
@@ -191,6 +245,7 @@ export function SituationDetailClient({
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
             <h3 className="text-sm font-semibold text-white mb-3">Pipeline Stage</h3>
             <Select
+              items={STAGE_SELECT_ITEMS}
               value={situation.stage}
               onValueChange={v => updateSituation({ stage: v as Stage })}
             >
@@ -229,8 +284,11 @@ export function SituationDetailClient({
                   const v = parseInt(e.target.value)
                   setSituation(prev => ({ ...prev, emotional_invest: v }))
                 }}
-                onMouseUp={e => updateSituation({ emotional_invest: parseInt((e.target as HTMLInputElement).value) })}
-                className="w-full accent-pink-500"
+                onPointerUp={e => commitInvestment(parseInt(e.currentTarget.value))}
+                onKeyUp={e => commitInvestment(parseInt(e.currentTarget.value))}
+                onBlur={e => commitInvestment(parseInt(e.currentTarget.value))}
+                aria-label="Emotional investment"
+                className="w-full accent-pink-500 cursor-pointer"
               />
             </div>
           </div>
@@ -262,13 +320,13 @@ export function SituationDetailClient({
           <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
             <div className="flex items-center justify-between mb-3">
               <h3 className="text-sm font-semibold text-white">Private Notes</h3>
-              {saving && <span className="text-xs text-zinc-500">Saving...</span>}
+              <SaveIndicator status={notesStatus} />
             </div>
             <Textarea
               value={notes}
               onChange={e => setNotes(e.target.value)}
-              placeholder="Your private thoughts. No one else sees this."
-              className="bg-zinc-800 border-zinc-700 text-white text-sm resize-none min-h-[120px]"
+              placeholder="Your private thoughts. No one else sees this. Saves automatically."
+              className="bg-zinc-800 border-zinc-700 text-white text-sm resize-y min-h-[120px]"
               rows={5}
             />
           </div>
@@ -316,7 +374,10 @@ export function SituationDetailClient({
             <h3 className="text-sm font-semibold text-white">Danger Zone</h3>
             <p className="text-sm text-zinc-400">Actions here cannot be undone.</p>
             <div className="bg-zinc-950 border border-zinc-800 rounded-lg p-4 space-y-2">
-              <h4 className="text-sm font-semibold text-white">Private Vault</h4>
+              <div className="flex items-center justify-between gap-3">
+                <h4 className="text-sm font-semibold text-white">Private Vault</h4>
+                <SaveIndicator status={vaultStatus} />
+              </div>
               <p className="text-xs text-zinc-500">
                 Pro positioning placeholder: store sensitive context here. TODO: encrypt before production-grade vault use.
               </p>
@@ -331,33 +392,94 @@ export function SituationDetailClient({
               <Button
                 variant="outline"
                 className="border-emerald-500/40 text-emerald-300 hover:bg-emerald-500/10"
-                onClick={() => updateSituation({
-                  is_breakup_mode: true,
-                  stage: 'no_contact',
-                  no_contact_started: situation.no_contact_started ?? new Date().toISOString().split('T')[0],
-                })}
+                disabled={situation.stage === 'no_contact'}
+                onClick={async () => {
+                  const ok = await updateSituation({
+                    is_breakup_mode: true,
+                    stage: 'no_contact',
+                    no_contact_started: situation.no_contact_started ?? new Date().toISOString().split('T')[0],
+                  })
+                  if (ok) {
+                    toast.success('No contact started. Your streak is in the Recovery tab.', {
+                      action: { label: 'Open', onClick: () => handleTabChange('recovery') },
+                    })
+                  }
+                }}
               >
                 Switch to No Contact
               </Button>
               <Button
                 variant="outline"
                 className="border-amber-500/40 text-amber-400 hover:bg-amber-500/10"
-                onClick={() => updateSituation({ stage: 'archived', is_archived: true })}
+                disabled={situation.stage === 'archived'}
+                onClick={async () => {
+                  const previous = { stage: situation.stage, is_archived: situation.is_archived }
+                  const ok = await updateSituation({ stage: 'archived', is_archived: true })
+                  if (ok) {
+                    toast.success(`${situation.name} archived`, {
+                      action: { label: 'Undo', onClick: () => void updateSituation(previous) },
+                    })
+                  }
+                }}
               >
                 Archive
               </Button>
               <Button
                 variant="outline"
                 className="border-red-500/40 text-red-400 hover:bg-red-500/10"
-                onClick={handleDelete}
+                onClick={() => { setDeleteConfirmText(''); setConfirmDeleteOpen(true) }}
                 disabled={deleting}
               >
-                {deleting ? 'Deleting...' : 'Delete Permanently'}
+                Delete Permanently
               </Button>
             </div>
           </div>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={confirmDeleteOpen} onOpenChange={open => { if (!deleting) setConfirmDeleteOpen(open) }}>
+        <DialogContent className="bg-zinc-950 border-zinc-800 text-white sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle className="text-white">Delete {situation.name}?</DialogTitle>
+            <DialogDescription className="text-zinc-400">
+              This permanently removes the situation, its {interactions.length} interaction{interactions.length === 1 ? '' : 's'}, notes, and advice history. If you just want it out of sight, archive it instead.
+            </DialogDescription>
+          </DialogHeader>
+          <form
+            onSubmit={e => {
+              e.preventDefault()
+              if (deleteConfirmText.trim().toLowerCase() === 'delete') void handleDelete()
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label htmlFor="confirm-delete" className="mb-1 block text-xs text-zinc-400">
+                Type <span className="font-mono text-zinc-200">delete</span> to confirm
+              </label>
+              <Input
+                id="confirm-delete"
+                autoFocus
+                autoComplete="off"
+                value={deleteConfirmText}
+                onChange={e => setDeleteConfirmText(e.target.value)}
+                className="bg-zinc-900 border-zinc-700 text-white"
+              />
+            </div>
+            <DialogFooter className="border-zinc-800 bg-transparent">
+              <Button type="button" variant="ghost" className="text-zinc-400" onClick={() => setConfirmDeleteOpen(false)} disabled={deleting}>
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={deleting || deleteConfirmText.trim().toLowerCase() !== 'delete'}
+                className="bg-red-600 text-white hover:bg-red-700"
+              >
+                {deleting ? 'Deleting...' : 'Delete permanently'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

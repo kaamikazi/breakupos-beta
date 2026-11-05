@@ -18,7 +18,7 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
     : null
 
   return (
-    <div className="flex flex-col min-w-[240px] w-[240px] shrink-0">
+    <section aria-label={`${stage.label}, ${situations.length} situation${situations.length === 1 ? '' : 's'}`} className="flex flex-col min-w-[240px] w-[240px] shrink-0 snap-start">
       {/* Column header */}
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-1.5">
@@ -57,6 +57,6 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
           )}
         </SortableContext>
       </div>
-    </div>
+    </section>
   )
 }

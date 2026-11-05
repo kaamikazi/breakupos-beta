@@ -17,7 +17,7 @@ export default async function DatingProfilePage() {
   const initialProfile = profile ? ({ ...profile, photos: photos ?? [] } as DatingProfileWithPhotos) : null
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-8">
+    <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 max-w-3xl">
         <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Private beta dating layer</p>
         <h1 className="text-3xl font-bold text-white sm:text-4xl">Set up your dating profile</h1>
@@ -26,6 +26,6 @@ export default async function DatingProfilePage() {
         </p>
       </div>
       <DatingProfileForm initialProfile={initialProfile} />
-    </main>
+    </div>
   )
 }

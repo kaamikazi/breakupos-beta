@@ -296,6 +296,11 @@ export const STAGES: { id: Stage; label: string; emoji: string; emptyMessage: st
   { id: 'archived', label: 'Archived', emoji: '💀', emptyMessage: 'The graveyard is empty. Lucky you.' },
 ]
 
+/** Value → label map so select triggers show "🔥 Situationship" rather than the raw id. */
+export const STAGE_SELECT_ITEMS: Record<Stage, string> = Object.fromEntries(
+  STAGES.map(s => [s.id, `${s.emoji} ${s.label}`])
+) as Record<Stage, string>
+
 export const STAGE_COLORS: Record<Stage, string> = {
   orbiting: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
   talking: 'bg-blue-500/20 text-blue-300 border-blue-500/30',

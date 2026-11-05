@@ -1,4 +1,4 @@
-import type { Metadata } from 'next'
+import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
@@ -7,6 +7,11 @@ import { AppLockGate } from '@/components/shared/AppLockGate'
 import type { Profile } from '@/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://breakupos.com'
+
+export const viewport: Viewport = {
+  themeColor: '#09090b',
+  colorScheme: 'dark',
+}
 
 export const metadata: Metadata = {
   title: 'BreakupOS - Private relationship clarity for messy modern dating',
@@ -32,22 +37,31 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const { data: { user } } = await supabase.auth.getUser()
 
   let profile: Profile | null = null
+  let unreadCount = 0
   if (user) {
-    const { data } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('id', user.id)
-      .single()
+    const [{ data }, { count }] = await Promise.all([
+      supabase
+        .from('profiles')
+        .select('*')
+        .eq('id', user.id)
+        .single(),
+      supabase
+        .from('notifications')
+        .select('id', { count: 'exact', head: true })
+        .eq('user_id', user.id)
+        .is('read_at', null),
+    ])
     profile = data as Profile | null
+    unreadCount = count ?? 0
   }
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
       <body className="min-h-screen bg-zinc-950 text-white antialiased">
-        <Navbar profile={profile} />
+        <Navbar profile={profile} unreadCount={unreadCount} />
         <AppLockGate />
-        <main>{children}</main>
-        <Toaster theme="dark" position="bottom-right" />
+        <main id="main-content" tabIndex={-1} className="outline-none">{children}</main>
+        <Toaster theme="dark" position="bottom-right" closeButton />
       </body>
     </html>
   )
