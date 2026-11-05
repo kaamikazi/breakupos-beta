@@ -1,7 +1,7 @@
 import pg from 'pg'
+import { getDbCredentials } from './db-credentials.mjs'
 const { Client } = pg
-const ref = 'uravhwmzfjfhmoqlniau'
-const password = 'J/M-PdiEGF3g@i8'
+const { password, ref } = getDbCredentials()
 
 for (const cfg of [
   { host: 'aws-0-ap-southeast-1.pooler.supabase.com', port: 5432, user: `postgres.${ref}` },

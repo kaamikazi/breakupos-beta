@@ -1,4 +1,5 @@
 import pg from 'pg'
+import { getDbCredentials } from './db-credentials.mjs'
 import { readFileSync } from 'fs'
 import { fileURLToPath } from 'url'
 import { dirname, join } from 'path'
@@ -6,8 +7,7 @@ import { dirname, join } from 'path'
 const { Client } = pg
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const schema = readFileSync(join(__dirname, '..', 'supabase', 'schema.sql'), 'utf8')
-const password = 'J/M-PdiEGF3g@i8'
-const ref = 'uravhwmzfjfhmoqlniau'
+const { password, ref } = getDbCredentials()
 
 const regions = [
   'ap-southeast-1', 'ap-southeast-2', 'ap-northeast-1', 'ap-northeast-2',
