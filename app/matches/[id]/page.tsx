@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { Shield } from 'lucide-react'
-import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-server'
+import { createServiceClient, getCurrentUser } from '@/lib/supabase-server'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { MatchChatClient } from '@/components/Dating/MatchChatClient'
@@ -16,8 +16,7 @@ interface MatchChatPageProps {
 
 export default async function MatchChatPage({ params }: MatchChatPageProps) {
   const { id } = await params
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 

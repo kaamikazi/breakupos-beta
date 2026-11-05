@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { Toaster } from '@/components/ui/sonner'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
 import { Navbar } from '@/components/shared/Navbar'
 import { AppLockGate } from '@/components/shared/AppLockGate'
 import type { Profile } from '@/types'
@@ -33,25 +33,24 @@ export const metadata: Metadata = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  // Note: the root layout only renders on full page loads and router.refresh();
+  // client-side navigations reuse it (partial rendering). getCurrentUser and
+  // getCurrentProfile are request-memoized, so the page shares these lookups.
+  const user = await getCurrentUser()
 
   let profile: Profile | null = null
   let unreadCount = 0
   if (user) {
-    const [{ data }, { count }] = await Promise.all([
-      supabase
-        .from('profiles')
-        .select('*')
-        .eq('id', user.id)
-        .single(),
+    const supabase = await createServerSupabaseClient()
+    const [currentProfile, { count }] = await Promise.all([
+      getCurrentProfile(),
       supabase
         .from('notifications')
         .select('id', { count: 'exact', head: true })
         .eq('user_id', user.id)
         .is('read_at', null),
     ])
-    profile = data as Profile | null
+    profile = currentProfile
     unreadCount = count ?? 0
   }
 

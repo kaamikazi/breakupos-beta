@@ -1,13 +1,12 @@
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { InlineAlert } from '@/components/shared/InlineAlert'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { getCurrentUser } from '@/lib/supabase-server'
 import { isBetaAccessEnabled } from '@/lib/beta'
 import { redirect } from 'next/navigation'
 
 export default async function LandingPage() {
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
   if (user) redirect('/dashboard')
 
   const betaEnabled = isBetaAccessEnabled()

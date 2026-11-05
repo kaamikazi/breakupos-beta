@@ -1,12 +1,12 @@
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
 import { PlanGate } from '@/components/shared/PlanGate'
 import { AdviceCard } from '@/components/Advisor/AdviceCard'
 import type { AIAdvice, Profile } from '@/types'
 
 export default async function AdvisorPage() {
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 
@@ -17,7 +17,7 @@ export default async function AdvisorPage() {
       .eq('user_id', user.id)
       .order('created_at', { ascending: false })
       .limit(20),
-    supabase.from('profiles').select('*').eq('id', user.id).single(),
+    getCurrentProfile().then(data => ({ data })),
   ])
 
   const prof = (profile ?? null) as unknown as Profile

@@ -1,11 +1,10 @@
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-server'
+import { createServiceClient, getCurrentUser } from '@/lib/supabase-server'
 import { isAdminEmail } from '@/lib/admin'
 import { AdminReportsClient, type AdminReport } from '@/components/Admin/AdminReportsClient'
 
 export default async function AdminReportsPage() {
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
   if (!isAdminEmail(user.email)) redirect('/dashboard')

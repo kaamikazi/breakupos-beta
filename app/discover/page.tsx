@@ -1,12 +1,12 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentUser } from '@/lib/supabase-server'
 import { Button } from '@/components/ui/button'
 import { DiscoveryFeed } from '@/components/Dating/DiscoveryFeed'
 
 export default async function DiscoverPage() {
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 

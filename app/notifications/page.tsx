@@ -1,11 +1,11 @@
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentUser } from '@/lib/supabase-server'
 import { NotificationsClient } from './NotificationsClient'
 import type { AppNotification } from '@/types'
 
 export default async function NotificationsPage() {
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 

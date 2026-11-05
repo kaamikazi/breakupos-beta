@@ -1,6 +1,6 @@
 import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { getCurrentUser } from '@/lib/supabase-server'
 import { BETA_ACCESS_COOKIE, isBetaAccessEnabled } from '@/lib/beta'
 import { AuthOptions } from '@/components/Auth/AuthOptions'
 import { BetaAccessForm } from '@/components/Auth/BetaAccessForm'
@@ -20,8 +20,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
     redirect(`/auth/callback?code=${encodeURIComponent(code)}&next=${encodeURIComponent(next)}`)
   }
 
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
   if (user) redirect('/dashboard')
 
   const cookieStore = await cookies()

@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { formatDistanceToNow } from 'date-fns'
 import { MessageCircle } from 'lucide-react'
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-server'
+import { createServiceClient, getCurrentUser } from '@/lib/supabase-server'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
@@ -13,8 +13,7 @@ import { isInactiveMatch } from '@/lib/dating-chat'
 import type { DatingMatch, DatingProfileWithPhotos } from '@/types'
 
 export default async function MatchesPage() {
-  const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 

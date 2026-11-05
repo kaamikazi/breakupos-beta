@@ -27,7 +27,10 @@ export async function proxy(req: NextRequest) {
     },
   })
 
-  await supabase.auth.getUser()
+  // Refreshes an expiring session and writes the new cookies. getClaims() verifies
+  // the JWT locally when the project uses asymmetric signing keys, so this no
+  // longer costs a Supabase Auth network round-trip on every request/prefetch.
+  await supabase.auth.getClaims()
   return res
 }
 
