@@ -40,11 +40,11 @@ export function WeeklySummaryWidget({ initialSummary, isPro }: WeeklySummaryWidg
 
   return (
     <PlanGate isPro={isPro} feature="Weekly AI Coach Summary">
-      <section className="mb-6 rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+      <section className="mb-6 rounded-xl border border-border bg-card p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h2 className="text-sm font-semibold text-white">Weekly AI Coach Summary</h2>
-            <p className="mt-1 text-xs text-zinc-500">
+            <h2 className="text-sm font-semibold text-foreground">Weekly AI Coach Summary</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
               Manual generation for now. TODO: connect this to Vercel Cron or a scheduled function.
             </p>
           </div>
@@ -59,8 +59,8 @@ export function WeeklySummaryWidget({ initialSummary, isPro }: WeeklySummaryWidg
           </InlineAlert>
         ) : (
           <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 lg:col-span-3">
-              <p className="text-sm text-zinc-300">{summary.summary}</p>
+            <div className="rounded-lg border border-border bg-background p-3 lg:col-span-3">
+              <p className="text-sm text-soft">{summary.summary}</p>
             </div>
             {[
               ['Emotional trend', summary.emotional_trend],
@@ -70,9 +70,9 @@ export function WeeklySummaryWidget({ initialSummary, isPro }: WeeklySummaryWidg
               ['No-contact progress', summary.no_contact_progress],
               ['Next focus', summary.suggested_focus],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg border border-zinc-800 bg-zinc-950 p-3">
-                <div className="mb-1 text-xs text-zinc-500">{label}</div>
-                <div className="text-sm text-zinc-200">{value}</div>
+              <div key={label} className="rounded-lg border border-border bg-background p-3">
+                <div className="mb-1 text-xs text-muted-foreground">{label}</div>
+                <div className="text-sm text-foreground">{value}</div>
               </div>
             ))}
           </div>

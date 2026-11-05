@@ -4,13 +4,17 @@ import { Toaster } from '@/components/ui/sonner'
 import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
 import { Navbar } from '@/components/shared/Navbar'
 import { AppLockGate } from '@/components/shared/AppLockGate'
+import { ThemeProvider } from '@/components/shared/ThemeProvider'
 import type { Profile } from '@/types'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://breakupos.com'
 
 export const viewport: Viewport = {
-  themeColor: '#09090b',
-  colorScheme: 'dark',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f7f7f8' },
+    { media: '(prefers-color-scheme: dark)', color: '#09090b' },
+  ],
+  colorScheme: 'light dark',
 }
 
 export const metadata: Metadata = {
@@ -55,12 +59,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   }
 
   return (
-    <html lang="en" className="dark" suppressHydrationWarning>
-      <body className="min-h-screen bg-zinc-950 text-white antialiased">
-        <Navbar profile={profile} unreadCount={unreadCount} />
-        <AppLockGate />
-        <main id="main-content" tabIndex={-1} className="outline-none">{children}</main>
-        <Toaster theme="dark" position="bottom-right" closeButton />
+    <html lang="en" suppressHydrationWarning>
+      <body className="min-h-screen bg-background text-foreground antialiased">
+        <ThemeProvider>
+          <Navbar profile={profile} unreadCount={unreadCount} />
+          <AppLockGate />
+          <main id="main-content" tabIndex={-1} className="outline-none">{children}</main>
+          <Toaster position="bottom-right" closeButton />
+        </ThemeProvider>
       </body>
     </html>
   )

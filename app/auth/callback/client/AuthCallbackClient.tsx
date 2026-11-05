@@ -129,11 +129,11 @@ export function AuthCallbackClient() {
   return (
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center p-4">
       <div className="w-full max-w-sm text-center">
-        <div className="inline-flex items-center rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-xs text-pink-200 mb-4">
+        <div className="inline-flex items-center rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-xs text-pink-800 dark:text-pink-200 mb-4">
           Signing in
         </div>
-        <h1 className="mb-2 text-3xl font-bold text-white">Finishing sign-in</h1>
-        <p className="mb-6 text-sm text-zinc-400">
+        <h1 className="mb-2 text-3xl font-bold text-foreground">Finishing sign-in</h1>
+        <p className="mb-6 text-sm text-subtle">
           We are creating your local session and sending you into BreakupOS.
         </p>
         {error && (

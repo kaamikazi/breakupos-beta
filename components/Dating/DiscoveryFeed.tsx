@@ -183,7 +183,7 @@ export function DiscoveryFeed() {
   }
 
   if (loading) {
-    return <div className="mx-auto max-w-xl rounded-xl border border-zinc-800 bg-zinc-900 p-8 text-center text-zinc-300">Loading discovery profiles...</div>
+    return <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-8 text-center text-soft">Loading discovery profiles...</div>
   }
 
   if (error && profiles.length === 0) {
@@ -204,21 +204,21 @@ export function DiscoveryFeed() {
 
   return (
     <div className="mx-auto grid max-w-5xl gap-5 lg:grid-cols-[minmax(0,560px)_1fr]">
-      <Card className="overflow-hidden border-zinc-800 bg-zinc-900">
-        <div className="aspect-[4/5] bg-zinc-800">
+      <Card className="overflow-hidden border-border bg-card">
+        <div className="aspect-[4/5] bg-muted">
           {primaryPhoto ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={primaryPhoto} alt="" className="h-full w-full object-cover" />
           ) : (
-            <div className="flex h-full items-center justify-center text-zinc-500">No photo yet</div>
+            <div className="flex h-full items-center justify-center text-muted-foreground">No photo yet</div>
           )}
         </div>
         <CardContent className="space-y-4 p-5">
           <div>
-            <h2 className="text-3xl font-semibold text-white">{currentProfile.display_name}, {currentProfile.age}</h2>
-            <p className="text-sm text-zinc-400">{currentProfile.city || 'City not shared'}</p>
+            <h2 className="text-3xl font-semibold text-foreground">{currentProfile.display_name}, {currentProfile.age}</h2>
+            <p className="text-sm text-subtle">{currentProfile.city || 'City not shared'}</p>
           </div>
-          <p className="text-sm leading-relaxed text-zinc-300">{currentProfile.bio || 'No bio yet.'}</p>
+          <p className="text-sm leading-relaxed text-soft">{currentProfile.bio || 'No bio yet.'}</p>
           <div className="flex flex-wrap gap-2">
             <Badge variant="outline">{DATING_LABELS.relationshipGoal[currentProfile.relationship_goal]}</Badge>
             <Badge variant="outline">{DATING_LABELS.gender[currentProfile.gender]}</Badge>
@@ -228,19 +228,19 @@ export function DiscoveryFeed() {
           {currentProfile.compatibility_preview && (
             <div className="rounded-lg border border-cyan-500/20 bg-cyan-500/10 p-3 text-sm text-cyan-50">
               <div className="font-semibold capitalize">{currentProfile.compatibility_preview.label} compatibility preview</div>
-              <p className="mt-1 text-cyan-100/80">{currentProfile.compatibility_preview.reason}</p>
-              <p className="mt-1 text-xs text-cyan-100/60">Confidence: {currentProfile.compatibility_preview.confidence}%. Lightweight signal, not science.</p>
+              <p className="mt-1 text-cyan-800/80 dark:text-cyan-100/80">{currentProfile.compatibility_preview.reason}</p>
+              <p className="mt-1 text-xs text-cyan-800/60 dark:text-cyan-100/60">Confidence: {currentProfile.compatibility_preview.confidence}%. Lightweight signal, not science.</p>
             </div>
           )}
-          {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</div>}
+          {error && <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-800 dark:text-red-200">{error}</div>}
           {likeLimit && (
-            <div className="text-xs text-zinc-400">
+            <div className="text-xs text-subtle">
               {likeLimit.limit === null ? 'Pro likes: unlimited today' : `${likeLimit.remaining ?? 0}/${likeLimit.limit} likes remaining today`}
             </div>
           )}
-          <p className="hidden text-xs text-zinc-600 sm:block">Tip: use ← to pass and → to like.</p>
+          <p className="hidden text-xs text-faint sm:block">Tip: use ← to pass and → to like.</p>
           <div className="grid grid-cols-2 gap-3">
-            <Button disabled={acting} variant="outline" onClick={() => act('pass')} className="border-zinc-700 text-zinc-300">
+            <Button disabled={acting} variant="outline" onClick={() => act('pass')} className="border-input text-soft">
               <X className="mr-2 size-4" /> Pass
             </Button>
             <Button disabled={acting || Boolean(likeLimit && !likeLimit.canLike)} onClick={() => act('like')} className="bg-pink-500 text-white hover:bg-pink-600">
@@ -251,48 +251,48 @@ export function DiscoveryFeed() {
       </Card>
 
       <aside className="grid content-start gap-4">
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-white">Dating Pro</CardTitle>
+            <CardTitle className="text-foreground">Dating Pro</CardTitle>
             <CardDescription>Advanced filters, icebreakers, AI chat analysis, and more daily likes.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {isPro ? (
               <>
                 <div className="grid grid-cols-2 gap-2">
-                  <input value={filters.min_age} onChange={event => setFilters({ ...filters, min_age: event.target.value })} placeholder="Min age" className="h-9 rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100" />
-                  <input value={filters.max_age} onChange={event => setFilters({ ...filters, max_age: event.target.value })} placeholder="Max age" className="h-9 rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100" />
+                  <input value={filters.min_age} onChange={event => setFilters({ ...filters, min_age: event.target.value })} placeholder="Min age" className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground" />
+                  <input value={filters.max_age} onChange={event => setFilters({ ...filters, max_age: event.target.value })} placeholder="Max age" className="h-9 rounded-md border border-input bg-background px-2 text-sm text-foreground" />
                 </div>
-                <input value={filters.city} onChange={event => setFilters({ ...filters, city: event.target.value })} placeholder="City" className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100" />
-                <select value={filters.relationship_goal} onChange={event => setFilters({ ...filters, relationship_goal: event.target.value })} className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100">
+                <input value={filters.city} onChange={event => setFilters({ ...filters, city: event.target.value })} placeholder="City" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" />
+                <select value={filters.relationship_goal} onChange={event => setFilters({ ...filters, relationship_goal: event.target.value })} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
                   <option value="">Any relationship goal</option>
                   {Object.entries(DATING_LABELS.relationshipGoal).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
                 </select>
-                <input value={filters.min_quality} onChange={event => setFilters({ ...filters, min_quality: event.target.value })} placeholder="Min quality score" className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100" />
-                <label className="flex items-center gap-2 text-sm text-zinc-300"><input type="checkbox" checked={filters.shared_interests} onChange={event => setFilters({ ...filters, shared_interests: event.target.checked })} /> Shared interests</label>
-                <label className="flex items-center gap-2 text-sm text-zinc-300"><input type="checkbox" checked={filters.recently_active} onChange={event => setFilters({ ...filters, recently_active: event.target.checked })} /> Recently active</label>
-                <Button onClick={applyFilters} variant="outline" className="w-full border-zinc-700 text-zinc-300">Apply filters</Button>
+                <input value={filters.min_quality} onChange={event => setFilters({ ...filters, min_quality: event.target.value })} placeholder="Min quality score" className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground" />
+                <label className="flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={filters.shared_interests} onChange={event => setFilters({ ...filters, shared_interests: event.target.checked })} /> Shared interests</label>
+                <label className="flex items-center gap-2 text-sm text-soft"><input type="checkbox" checked={filters.recently_active} onChange={event => setFilters({ ...filters, recently_active: event.target.checked })} /> Recently active</label>
+                <Button onClick={applyFilters} variant="outline" className="w-full border-input text-soft">Apply filters</Button>
               </>
             ) : (
-              <div className="rounded-lg border border-pink-500/20 bg-pink-500/10 p-3 text-sm text-pink-100">
+              <div className="rounded-lg border border-pink-500/20 bg-pink-500/10 p-3 text-sm text-pink-800 dark:text-pink-100">
                 Upgrade for advanced filters, AI icebreakers, AI chat analysis, more daily likes, who-liked-you, and boost previews.
               </div>
             )}
           </CardContent>
         </Card>
 
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white"><Sparkles className="size-4 text-cyan-300" /> AI icebreaker</CardTitle>
+            <CardTitle className="flex items-center gap-2 text-foreground"><Sparkles className="size-4 text-cyan-700 dark:text-cyan-300" /> AI icebreaker</CardTitle>
             <CardDescription>Pro-only respectful first-message ideas from visible profile info.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            {!isPro ? <div className="text-sm text-zinc-500">Locked for Free users.</div> : (
+            {!isPro ? <div className="text-sm text-muted-foreground">Locked for Free users.</div> : (
               <>
-                <select value={icebreakerTone} onChange={event => setIcebreakerTone(event.target.value)} className="h-9 w-full rounded-md border border-zinc-700 bg-zinc-950 px-2 text-sm text-zinc-100">
+                <select value={icebreakerTone} onChange={event => setIcebreakerTone(event.target.value)} className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm text-foreground">
                   {['warm', 'playful', 'curious', 'direct'].map(tone => <option key={tone} value={tone}>{tone}</option>)}
                 </select>
-                <Button onClick={generateIcebreaker} disabled={generatingIcebreaker} variant="outline" className="w-full border-zinc-700 text-zinc-300">
+                <Button onClick={generateIcebreaker} disabled={generatingIcebreaker} variant="outline" className="w-full border-input text-soft">
                   {generatingIcebreaker ? 'Generating...' : 'Generate icebreaker'}
                 </Button>
                 {icebreaker && (
@@ -308,42 +308,42 @@ export function DiscoveryFeed() {
           </CardContent>
         </Card>
 
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-white">Who liked you</CardTitle>
+            <CardTitle className="text-foreground">Who liked you</CardTitle>
             <CardDescription>{whoLikedYou?.locked ? 'Pro preview' : 'Visible likes'}</CardDescription>
           </CardHeader>
-          <CardContent className="text-sm text-zinc-400">
+          <CardContent className="text-sm text-subtle">
             {whoLikedYou?.locked ? `${whoLikedYou.count} people may have liked you. Upgrade to reveal safely.` : `${whoLikedYou?.count ?? 0} visible incoming likes. Blocked users are excluded.`}
           </CardContent>
         </Card>
 
-        <Card className="border-zinc-800 bg-zinc-900">
-          <CardHeader><CardTitle className="text-white">Profile boost</CardTitle></CardHeader>
-          <CardContent className="text-sm text-zinc-400">{boostCopy || 'Boost is planned for Pro. It is not changing ranking yet.'}</CardContent>
+        <Card className="border-border bg-card">
+          <CardHeader><CardTitle className="text-foreground">Profile boost</CardTitle></CardHeader>
+          <CardContent className="text-sm text-subtle">{boostCopy || 'Boost is planned for Pro. It is not changing ranking yet.'}</CardContent>
         </Card>
 
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-white">Safety tools</CardTitle>
+            <CardTitle className="text-foreground">Safety tools</CardTitle>
             <CardDescription>Block removes this person from your view. Reports are stored for moderation review. See the Safety Center for guidance.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
-            <select value={reportReason} onChange={event => setReportReason(event.target.value as ReportReason)} className="h-10 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100">
+            <select value={reportReason} onChange={event => setReportReason(event.target.value as ReportReason)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground">
               {REPORT_REASON_VALUES.map(reason => <option key={reason} value={reason}>{DATING_LABELS.reportReason[reason]}</option>)}
             </select>
-            <textarea value={reportDetails} onChange={event => setReportDetails(event.target.value.slice(0, 500))} placeholder="Optional details for moderation" className="min-h-20 w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm text-zinc-100" />
-            <Button disabled={acting} variant="outline" onClick={() => act('report')} className="w-full border-zinc-700 text-zinc-300">Report profile</Button>
-            <Button disabled={acting} variant="outline" onClick={() => act('block')} className="w-full border-red-500/40 text-red-200">
+            <textarea value={reportDetails} onChange={event => setReportDetails(event.target.value.slice(0, 500))} placeholder="Optional details for moderation" className="min-h-20 w-full rounded-md border border-input bg-background px-3 py-2 text-sm text-foreground" />
+            <Button disabled={acting} variant="outline" onClick={() => act('report')} className="w-full border-input text-soft">Report profile</Button>
+            <Button disabled={acting} variant="outline" onClick={() => act('block')} className="w-full border-red-500/40 text-red-800 dark:text-red-200">
               <Shield className="mr-2 size-4" /> Block user
             </Button>
           </CardContent>
         </Card>
 
-        <div className="rounded-xl border border-zinc-800 bg-zinc-900 p-4 text-sm leading-relaxed text-zinc-400">
+        <div className="rounded-xl border border-border bg-card p-4 text-sm leading-relaxed text-subtle">
           Keep early chats low-pressure. If a match becomes meaningful, Breakup OS can turn the connection into a situation for compatibility tracking later.
         </div>
-        <Link href="/matches" className="text-sm font-medium text-pink-300 hover:text-pink-200">View matches</Link>
+        <Link href="/matches" className="text-sm font-medium text-pink-700 dark:text-pink-300 hover:text-pink-800 dark:hover:text-pink-200">View matches</Link>
       </aside>
     </div>
   )

@@ -233,14 +233,14 @@ export function MatchChatClient({
 
   return (
     <section className="grid gap-4">
-      <Card className="border-zinc-800 bg-zinc-900">
-        <CardHeader className="border-b border-zinc-800">
+      <Card className="border-border bg-card">
+        <CardHeader className="border-b border-border">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <CardTitle className="text-white">Messages</CardTitle>
+              <CardTitle className="text-foreground">Messages</CardTitle>
               <CardDescription>Matched with {otherProfile.display_name}. Keep it consensual, kind, and low-pressure.</CardDescription>
             </div>
-            <Button onClick={refresh} disabled={loading} variant="outline" className="border-zinc-700 text-zinc-300">
+            <Button onClick={refresh} disabled={loading} variant="outline" className="border-input text-soft">
               {loading ? 'Refreshing...' : 'Refresh'}
             </Button>
           </div>
@@ -248,7 +248,7 @@ export function MatchChatClient({
         <CardContent className="p-0">
           <div className="h-[52vh] min-h-[360px] overflow-y-auto p-4">
             {sortedMessages.length === 0 ? (
-              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-zinc-800 text-center text-sm text-zinc-500">
+              <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border text-center text-sm text-muted-foreground">
                 No messages yet. Start simple and respectful.
               </div>
             ) : (
@@ -258,9 +258,9 @@ export function MatchChatClient({
                   const deleted = Boolean(message.deleted_at)
                   return (
                     <div key={message.id} className={`flex ${mine ? 'justify-end' : 'justify-start'}`}>
-                      <div className={`max-w-[82%] rounded-2xl px-4 py-2 text-sm ${mine ? 'bg-pink-500 text-white' : 'bg-zinc-800 text-zinc-100'} ${deleted ? 'italic opacity-70' : ''}`}>
+                      <div className={`max-w-[82%] rounded-2xl px-4 py-2 text-sm ${mine ? 'bg-pink-500 text-white' : 'bg-muted text-foreground'} ${deleted ? 'italic opacity-70' : ''}`}>
                         <p className="whitespace-pre-wrap break-words">{getDeletedMessageDisplay(message)}</p>
-                        <div className={`mt-1 flex items-center gap-2 text-[11px] ${mine ? 'text-pink-100' : 'text-zinc-400'}`}>
+                        <div className={`mt-1 flex items-center gap-2 text-[11px] ${mine ? 'text-pink-800 dark:text-pink-100' : 'text-subtle'}`}>
                           <span>{new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
                           {mine && message.read_at && !deleted && <span>Seen</span>}
                           {mine && !deleted && (
@@ -278,16 +278,16 @@ export function MatchChatClient({
             )}
           </div>
 
-          {error && <div className="mx-4 mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</div>}
+          {error && <div className="mx-4 mb-3 rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-800 dark:text-red-200">{error}</div>}
 
           {blocked ? (
-            <div className="border-t border-zinc-800 p-4">
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100">
+            <div className="border-t border-border p-4">
+              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-800 dark:text-amber-100">
                 Messaging is disabled because {blockedByMe ? 'you blocked this user' : 'one of you blocked the other'}. Older messages remain visible for your records.
               </div>
             </div>
           ) : (
-            <form onSubmit={sendMessage} className="border-t border-zinc-800 p-4">
+            <form onSubmit={sendMessage} className="border-t border-border p-4">
               <div className="flex flex-col gap-3 sm:flex-row">
                 <Textarea
                   value={body}
@@ -307,7 +307,7 @@ export function MatchChatClient({
                   <Send className="mr-2 size-4" /> {sending ? 'Sending...' : 'Send'}
                 </Button>
               </div>
-              <p className="mt-2 flex justify-between gap-3 text-xs text-zinc-500">
+              <p className="mt-2 flex justify-between gap-3 text-xs text-muted-foreground">
                 <span className="hidden sm:inline">Enter to send · Shift+Enter for a new line</span>
                 <span>{body.length}/{CHAT_MESSAGE_MAX_LENGTH}</span>
               </p>
@@ -316,14 +316,14 @@ export function MatchChatClient({
         </CardContent>
       </Card>
 
-      <Card className="border-zinc-800 bg-zinc-900">
+      <Card className="border-border bg-card">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-white"><Bot className="size-5 text-cyan-300" /> AI reply helper</CardTitle>
+          <CardTitle className="flex items-center gap-2 text-foreground"><Bot className="size-5 text-cyan-700 dark:text-cyan-300" /> AI reply helper</CardTitle>
           <CardDescription>Pro-only reply drafting from recent chat context. Safety guidance is included for coercion, harassment, abuse, stalking, or crisis.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
           {!isPro ? (
-            <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-400">
+            <div className="rounded-lg border border-border bg-background p-4 text-sm text-subtle">
               Upgrade to Pro to draft replies from match context.
             </div>
           ) : (
@@ -332,11 +332,11 @@ export function MatchChatClient({
                 <select
                   value={tone}
                   onChange={event => setTone(event.target.value as ReplyHelperTone)}
-                  className="h-10 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100"
+                  className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground"
                 >
                   {REPLY_HELPER_TONES.map(item => <option key={item} value={item}>{item}</option>)}
                 </select>
-                <Button onClick={generateReply} disabled={suggesting} variant="outline" className="border-zinc-700 text-zinc-300">
+                <Button onClick={generateReply} disabled={suggesting} variant="outline" className="border-input text-soft">
                   {suggesting ? 'Drafting...' : 'Draft reply'}
                 </Button>
               </div>
@@ -355,18 +355,18 @@ export function MatchChatClient({
                   </Button>
                 </div>
               )}
-              <div className="border-t border-zinc-800 pt-3">
-                <Button onClick={analyzeChat} disabled={analyzing} variant="outline" className="border-zinc-700 text-zinc-300">
+              <div className="border-t border-border pt-3">
+                <Button onClick={analyzeChat} disabled={analyzing} variant="outline" className="border-input text-soft">
                   {analyzing ? 'Analyzing...' : 'Analyze recent chat'}
                 </Button>
                 {chatAnalysis && (
-                  <div className="mt-3 rounded-xl border border-zinc-800 bg-zinc-950 p-4 text-sm text-zinc-300">
-                    <div className="font-semibold text-white">Interest level: {chatAnalysis.interestLevel}%</div>
+                  <div className="mt-3 rounded-xl border border-border bg-background p-4 text-sm text-soft">
+                    <div className="font-semibold text-foreground">Interest level: {chatAnalysis.interestLevel}%</div>
                     <p className="mt-1">Consistency: {chatAnalysis.consistency}</p>
                     <p className="mt-1">Mixed signals: {chatAnalysis.mixedSignals.join('; ')}</p>
                     <p className="mt-1">Red flags: {chatAnalysis.redFlags.join('; ')}</p>
                     <p className="mt-1">Next move: {chatAnalysis.recommendedNextMove}</p>
-                    <p className="mt-2 text-xs text-zinc-500">Confidence: {chatAnalysis.confidence}%. AI can be wrong; treat this as reflection, not proof.</p>
+                    <p className="mt-2 text-xs text-muted-foreground">Confidence: {chatAnalysis.confidence}%. AI can be wrong; treat this as reflection, not proof.</p>
                   </div>
                 )}
               </div>
@@ -375,24 +375,24 @@ export function MatchChatClient({
         </CardContent>
       </Card>
 
-      <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100">
+      <div className="rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-800 dark:text-amber-100">
         If a message feels coercive, threatening, explicit without consent, about minors, stalker-like, or crisis-related, stop engaging and use safety support. You can report or block without deleting the message history. Read the <Link href="/safety" className="underline">Safety Center</Link>.
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <Button type="button" onClick={reportUser} variant="outline" className="border-amber-300/40 text-amber-100">
+          <Button type="button" onClick={reportUser} variant="outline" className="border-amber-300/40 text-amber-800 dark:text-amber-100">
             Report user
           </Button>
-          <Button type="button" onClick={blockUser} disabled={blocked} variant="outline" className="border-red-500/40 text-red-200">
+          <Button type="button" onClick={blockUser} disabled={blocked} variant="outline" className="border-red-500/40 text-red-800 dark:text-red-200">
             {blocked ? 'Blocked' : 'Block user'}
           </Button>
         </div>
       </div>
 
-      <div className="flex flex-col gap-3 rounded-xl border border-zinc-800 bg-zinc-900 p-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h3 className="font-semibold text-white">Track this in Breakup OS</h3>
-          <p className="text-sm text-zinc-400">Create a situation from this match without duplicating an existing conversion.</p>
+          <h3 className="font-semibold text-foreground">Track this in Breakup OS</h3>
+          <p className="text-sm text-subtle">Create a situation from this match without duplicating an existing conversion.</p>
         </div>
-        <Button onClick={convertMatch} disabled={converting} className="bg-zinc-100 text-zinc-950 hover:bg-white">
+        <Button onClick={convertMatch} disabled={converting} className="bg-foreground text-background hover:bg-foreground/90">
           {converting ? 'Creating...' : 'Track this in Breakup OS'}
         </Button>
       </div>

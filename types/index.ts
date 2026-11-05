@@ -302,14 +302,14 @@ export const STAGE_SELECT_ITEMS: Record<Stage, string> = Object.fromEntries(
 ) as Record<Stage, string>
 
 export const STAGE_COLORS: Record<Stage, string> = {
-  orbiting: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
-  talking: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  situationship: 'bg-orange-500/20 text-orange-300 border-orange-500/30',
-  dating: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
-  no_contact: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  ghosted: 'bg-slate-500/20 text-slate-300 border-slate-500/30',
-  red_flag_hold: 'bg-red-500/20 text-red-300 border-red-500/30',
-  archived: 'bg-zinc-500/20 text-zinc-400 border-zinc-500/30',
+  orbiting: 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30',
+  talking: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30',
+  situationship: 'bg-orange-500/20 text-orange-700 dark:text-orange-300 border-orange-500/30',
+  dating: 'bg-pink-500/20 text-pink-700 dark:text-pink-300 border-pink-500/30',
+  no_contact: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+  ghosted: 'bg-slate-500/20 text-slate-700 dark:text-slate-300 border-slate-500/30',
+  red_flag_hold: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30',
+  archived: 'bg-zinc-500/20 text-subtle border-muted-foreground/30',
 }
 
 export const VIBE_COLORS: Record<Vibe, string> = {

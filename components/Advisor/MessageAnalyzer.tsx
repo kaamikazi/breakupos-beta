@@ -90,16 +90,16 @@ export function MessageAnalyzer({ isPro }: MessageAnalyzerProps) {
             value={context}
             onChange={e => setContext(e.target.value)}
             placeholder="Optional context: ex, talking stage, post-fight, etc."
-            className="bg-zinc-900 border-zinc-700 text-white"
+            className="bg-card border-input text-foreground"
           />
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
+          <div className="rounded-lg border border-border bg-card p-4">
             <div className="mb-2 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h3 className="text-sm font-semibold text-white">Screenshot analysis</h3>
-                <p className="text-xs text-zinc-500">WhatsApp, Messenger, Instagram DMs, or generic chat screenshots.</p>
+                <h3 className="text-sm font-semibold text-foreground">Screenshot analysis</h3>
+                <p className="text-xs text-muted-foreground">WhatsApp, Messenger, Instagram DMs, or generic chat screenshots.</p>
               </div>
               {screenshotPreview && (
-                <Button size="sm" variant="ghost" className="text-zinc-400" onClick={clearScreenshot}>
+                <Button size="sm" variant="ghost" className="text-subtle" onClick={clearScreenshot}>
                   Remove
                 </Button>
               )}
@@ -108,7 +108,7 @@ export function MessageAnalyzer({ isPro }: MessageAnalyzerProps) {
               type="file"
               accept="image/png,image/jpeg,image/webp"
               onChange={e => handleScreenshot(e.target.files?.[0])}
-              className="bg-zinc-950 border-zinc-700 text-white"
+              className="bg-background border-input text-foreground"
             />
             {screenshotPreview && (
               <div className="mt-3 grid grid-cols-1 gap-3 md:grid-cols-[180px_1fr]">
@@ -118,7 +118,7 @@ export function MessageAnalyzer({ isPro }: MessageAnalyzerProps) {
                   width={320}
                   height={220}
                   unoptimized
-                  className="max-h-56 w-full rounded-md border border-zinc-800 object-contain"
+                  className="max-h-56 w-full rounded-md border border-border object-contain"
                 />
                 <InlineAlert tone="info">
                   OCR provider integration TODO: send this image to a privacy-reviewed OCR provider, discard the image immediately, then populate the textarea. Until then, paste the extracted text manually below.
@@ -130,7 +130,7 @@ export function MessageAnalyzer({ isPro }: MessageAnalyzerProps) {
             value={messageText}
             onChange={e => setMessageText(e.target.value)}
             placeholder="Paste the conversation or extracted screenshot text here..."
-            className="bg-zinc-900 border-zinc-700 text-white min-h-[220px]"
+            className="bg-card border-input text-foreground min-h-[220px]"
           />
           <div className="flex justify-end">
             <Button onClick={analyze} disabled={loading} className="bg-pink-500 hover:bg-pink-600 text-white">
@@ -141,35 +141,35 @@ export function MessageAnalyzer({ isPro }: MessageAnalyzerProps) {
 
         {analysis && (
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 lg:col-span-1">
-              <div className="text-xs text-zinc-500 mb-2">Interest Level</div>
-              <div className="text-3xl font-bold text-white mb-3">{analysis.interestLevel}%</div>
+            <div className="bg-card border border-border rounded-lg p-4 lg:col-span-1">
+              <div className="text-xs text-muted-foreground mb-2">Interest Level</div>
+              <div className="text-3xl font-bold text-foreground mb-3">{analysis.interestLevel}%</div>
               <Progress value={analysis.interestLevel} className="h-2" />
-              <div className="text-xs text-zinc-500 mt-4">Confidence</div>
-              <div className="text-lg font-semibold text-zinc-200">{analysis.confidence}%</div>
+              <div className="text-xs text-muted-foreground mt-4">Confidence</div>
+              <div className="text-lg font-semibold text-foreground">{analysis.confidence}%</div>
             </div>
-            <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 lg:col-span-2 space-y-4">
+            <div className="bg-card border border-border rounded-lg p-4 lg:col-span-2 space-y-4">
               {[
                 ['Mixed signals', analysis.mixedSignals],
                 ['Avoidant behavior', analysis.avoidantBehavior],
                 ['Red flags', analysis.redFlags],
               ].map(([title, items]) => (
                 <div key={title as string}>
-                  <h3 className="text-sm font-semibold text-white mb-2">{title as string}</h3>
+                  <h3 className="text-sm font-semibold text-foreground mb-2">{title as string}</h3>
                   <ul className="space-y-1">
                     {(items as string[]).map(item => (
-                      <li key={item} className="text-sm text-zinc-300">- {item}</li>
+                      <li key={item} className="text-sm text-soft">- {item}</li>
                     ))}
                   </ul>
                 </div>
               ))}
               <div>
-                <h3 className="text-sm font-semibold text-white mb-2">Recommended next reply</h3>
-                <p className="text-sm text-zinc-300 bg-zinc-950 border border-zinc-800 rounded-md p-3">
+                <h3 className="text-sm font-semibold text-foreground mb-2">Recommended next reply</h3>
+                <p className="text-sm text-soft bg-background border border-border rounded-md p-3">
                   {analysis.recommendedReply}
                 </p>
               </div>
-              <p className="text-sm text-zinc-400">{analysis.explanation}</p>
+              <p className="text-sm text-subtle">{analysis.explanation}</p>
             </div>
           </div>
         )}

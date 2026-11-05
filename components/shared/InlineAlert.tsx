@@ -3,10 +3,10 @@ import { cn } from '@/lib/utils'
 type InlineAlertTone = 'info' | 'warning' | 'danger' | 'success'
 
 const toneClasses: Record<InlineAlertTone, string> = {
-  info: 'border-blue-500/20 bg-blue-500/10 text-blue-100',
-  warning: 'border-amber-500/20 bg-amber-500/10 text-amber-100',
-  danger: 'border-red-500/20 bg-red-500/10 text-red-100',
-  success: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-100',
+  info: 'border-blue-500/20 bg-blue-500/10 text-blue-800 dark:text-blue-100',
+  warning: 'border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-100',
+  danger: 'border-red-500/20 bg-red-500/10 text-red-800 dark:text-red-100',
+  success: 'border-emerald-500/20 bg-emerald-500/10 text-emerald-800 dark:text-emerald-100',
 }
 
 interface InlineAlertProps {
@@ -19,7 +19,7 @@ interface InlineAlertProps {
 export function InlineAlert({ tone = 'info', title, children, className }: InlineAlertProps) {
   return (
     <div className={cn('rounded-lg border p-4 text-sm leading-relaxed', toneClasses[tone], className)}>
-      {title && <div className="mb-1 font-semibold text-white">{title}</div>}
+      {title && <div className="mb-1 font-semibold text-foreground">{title}</div>}
       {children}
     </div>
   )

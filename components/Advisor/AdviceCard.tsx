@@ -12,12 +12,12 @@ const TYPE_LABELS: Record<AdviceType, string> = {
 }
 
 const TYPE_COLORS: Record<AdviceType, string> = {
-  general: 'bg-blue-500/20 text-blue-300 border-blue-500/30',
-  red_flag_analysis: 'bg-red-500/20 text-red-300 border-red-500/30',
-  move_recommendation: 'bg-pink-500/20 text-pink-300 border-pink-500/30',
-  exit_strategy: 'bg-amber-500/20 text-amber-300 border-amber-500/30',
-  draft_reply: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30',
-  message_analysis: 'bg-purple-500/20 text-purple-300 border-purple-500/30',
+  general: 'bg-blue-500/20 text-blue-700 dark:text-blue-300 border-blue-500/30',
+  red_flag_analysis: 'bg-red-500/20 text-red-700 dark:text-red-300 border-red-500/30',
+  move_recommendation: 'bg-pink-500/20 text-pink-700 dark:text-pink-300 border-pink-500/30',
+  exit_strategy: 'bg-amber-500/20 text-amber-700 dark:text-amber-300 border-amber-500/30',
+  draft_reply: 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
+  message_analysis: 'bg-purple-500/20 text-purple-700 dark:text-purple-300 border-purple-500/30',
 }
 
 interface AdviceCardProps {
@@ -26,7 +26,7 @@ interface AdviceCardProps {
 
 export function AdviceCard({ advice }: AdviceCardProps) {
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-lg p-4">
+    <div className="bg-card border border-border rounded-lg p-4">
       <div className="flex items-center justify-between gap-2 mb-2">
         <Badge
           variant="outline"
@@ -34,12 +34,12 @@ export function AdviceCard({ advice }: AdviceCardProps) {
         >
           {TYPE_LABELS[advice.advice_type as AdviceType]}
         </Badge>
-        <span className="text-xs text-zinc-500">
+        <span className="text-xs text-muted-foreground">
           {format(parseISO(advice.created_at), 'MMM d, h:mma')}
         </span>
       </div>
-      <p className="text-xs text-zinc-500 mb-2 italic">&ldquo;{advice.question}&rdquo;</p>
-      <p className="text-sm text-zinc-200 leading-relaxed">{advice.advice}</p>
+      <p className="text-xs text-muted-foreground mb-2 italic">&ldquo;{advice.question}&rdquo;</p>
+      <p className="text-sm text-foreground leading-relaxed">{advice.advice}</p>
     </div>
   )
 }

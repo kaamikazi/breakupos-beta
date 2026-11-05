@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-const block = 'bg-zinc-800/60'
+const block = 'bg-muted/60'
 
 export default function Loading() {
   return (
@@ -19,7 +19,7 @@ export default function Loading() {
       <Skeleton className={`${block} h-9 w-full max-w-lg mb-6`} />
       <div className="space-y-6">
         {[0, 1, 2].map(i => (
-          <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <div key={i} className="rounded-xl border border-border bg-card p-5">
             <Skeleton className={`${block} h-4 w-32 mb-4`} />
             <Skeleton className={`${block} h-9 w-full sm:w-64`} />
           </div>

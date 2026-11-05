@@ -14,8 +14,8 @@ export default async function AnalyzerPage() {
 
   return (
     <div className="max-w-5xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-white mb-2">Message Analyzer</h1>
-      <p className="text-sm text-zinc-400 mb-6">
+      <h1 className="text-2xl font-bold text-foreground mb-2">Message Analyzer</h1>
+      <p className="text-sm text-subtle mb-6">
         Paste a conversation and get signal, risk, and a sane next reply.
       </p>
       <MessageAnalyzer isPro={prof?.plan === 'pro'} />

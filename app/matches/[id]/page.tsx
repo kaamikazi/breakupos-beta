@@ -60,26 +60,26 @@ export default async function MatchChatPage({ params }: MatchChatPageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6">
-        <Link href="/matches" className="text-sm text-zinc-400 hover:text-white">Back to matches</Link>
-        <h1 className="mt-3 text-3xl font-bold text-white sm:text-4xl">Chat with {otherProfile.display_name}</h1>
-        <p className="mt-2 text-sm text-zinc-400">Realtime match chat with safety controls and optional AI reply help.</p>
+        <Link href="/matches" className="text-sm text-subtle hover:text-foreground">Back to matches</Link>
+        <h1 className="mt-3 text-3xl font-bold text-foreground sm:text-4xl">Chat with {otherProfile.display_name}</h1>
+        <p className="mt-2 text-sm text-subtle">Realtime match chat with safety controls and optional AI reply help.</p>
       </div>
 
       <div className="grid gap-5 lg:grid-cols-[320px_1fr]">
         <aside className="grid content-start gap-4">
-          <Card className="border-zinc-800 bg-zinc-900">
-            <div className="aspect-[4/5] bg-zinc-800">
+          <Card className="border-border bg-card">
+            <div className="aspect-[4/5] bg-muted">
               {primaryPhoto ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={primaryPhoto} alt="" className="h-full w-full object-cover" />
               ) : (
-                <div className="flex h-full items-center justify-center text-zinc-500">No photo</div>
+                <div className="flex h-full items-center justify-center text-muted-foreground">No photo</div>
               )}
             </div>
             <CardContent className="space-y-3 p-4">
               <div>
-                <h2 className="text-2xl font-semibold text-white">{otherProfile.display_name}, {otherProfile.age}</h2>
-                <p className="text-sm text-zinc-400">{otherProfile.city || 'City not shared'}</p>
+                <h2 className="text-2xl font-semibold text-foreground">{otherProfile.display_name}, {otherProfile.age}</h2>
+                <p className="text-sm text-subtle">{otherProfile.city || 'City not shared'}</p>
               </div>
               <div className="flex flex-wrap gap-2">
                 <Badge variant="outline">{DATING_LABELS.relationshipGoal[otherProfile.relationship_goal]}</Badge>
@@ -88,7 +88,7 @@ export default async function MatchChatPage({ params }: MatchChatPageProps) {
             </CardContent>
           </Card>
 
-          <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-100">
+          <div className="flex items-start gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-sm leading-relaxed text-amber-800 dark:text-amber-100">
             <Shield className="mt-0.5 size-4 shrink-0" />
             Keep personal addresses, financial details, workplace routines, and crisis-sensitive content out of early dating chats. Use block/report if anything feels unsafe.
           </div>

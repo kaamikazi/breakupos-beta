@@ -32,13 +32,13 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
     <div className="min-h-[calc(100vh-56px)] flex items-center justify-center p-4">
       <div className="w-full max-w-sm">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-xs text-pink-200 mb-4">
+          <div className="inline-flex items-center rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-xs text-pink-800 dark:text-pink-200 mb-4">
             Private beta
           </div>
-          <h1 className="text-3xl font-bold text-white mb-2">
+          <h1 className="text-3xl font-bold text-foreground mb-2">
             {shouldAskForCode ? 'Enter your beta code' : 'Sign in'}
           </h1>
-          <p className="text-zinc-400 text-sm">
+          <p className="text-subtle text-sm">
             {shouldAskForCode
               ? 'We are keeping the beta small while the product hardens.'
               : 'Use the same account each time so your private relationship data stays with you.'}
@@ -55,7 +55,7 @@ export default async function AuthPage({ searchParams }: AuthPageProps) {
           </div>
         )}
 
-        <p className="text-center text-xs text-zinc-600 mt-6">
+        <p className="text-center text-xs text-faint mt-6">
           BreakupOS is not therapy, legal advice, or crisis support.
         </p>
       </div>

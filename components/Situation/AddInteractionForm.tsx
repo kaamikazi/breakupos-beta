@@ -69,7 +69,7 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
       <Button
         size="sm"
         variant="outline"
-        className="border-zinc-700 text-zinc-300 hover:bg-zinc-800"
+        className="border-input text-soft hover:bg-muted"
         onClick={() => setOpen(true)}
       >
         + Log Interaction
@@ -78,17 +78,17 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-zinc-900 border border-zinc-800 rounded-lg p-4 space-y-3">
+    <form onSubmit={handleSubmit} className="bg-card border border-border rounded-lg p-4 space-y-3">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="text-xs text-zinc-400 mb-1 block">Type</label>
+          <label className="text-xs text-subtle mb-1 block">Type</label>
           <Select items={INTERACTION_LABELS} value={form.type} onValueChange={v => setForm(f => ({ ...f, type: v as InteractionType }))}>
-            <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm">
+            <SelectTrigger className="bg-muted border-input text-foreground h-9 text-sm">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-zinc-900 border-zinc-700">
+            <SelectContent className="bg-card border-input">
               {(Object.keys(INTERACTION_LABELS) as InteractionType[]).map(type => (
-                <SelectItem key={type} value={type} className="text-white">
+                <SelectItem key={type} value={type} className="text-foreground">
                   {INTERACTION_LABELS[type]}
                 </SelectItem>
               ))}
@@ -96,36 +96,36 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
           </Select>
         </div>
         <div>
-          <label className="text-xs text-zinc-400 mb-1 block">Sentiment</label>
+          <label className="text-xs text-subtle mb-1 block">Sentiment</label>
           <Select items={SENTIMENT_LABELS} value={form.sentiment} onValueChange={v => setForm(f => ({ ...f, sentiment: v as Sentiment }))}>
-            <SelectTrigger className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm">
+            <SelectTrigger className="bg-muted border-input text-foreground h-9 text-sm">
               <SelectValue />
             </SelectTrigger>
-            <SelectContent className="bg-zinc-900 border-zinc-700">
-              <SelectItem value="positive" className="text-white">Positive</SelectItem>
-              <SelectItem value="neutral" className="text-white">Neutral</SelectItem>
-              <SelectItem value="negative" className="text-white">Negative</SelectItem>
+            <SelectContent className="bg-card border-input">
+              <SelectItem value="positive" className="text-foreground">Positive</SelectItem>
+              <SelectItem value="neutral" className="text-foreground">Neutral</SelectItem>
+              <SelectItem value="negative" className="text-foreground">Negative</SelectItem>
             </SelectContent>
           </Select>
         </div>
       </div>
       <div>
-        <label className="text-xs text-zinc-400 mb-1 block">Date</label>
+        <label className="text-xs text-subtle mb-1 block">Date</label>
         <Input
           type="date"
           value={form.date}
           onChange={e => setForm(f => ({ ...f, date: e.target.value }))}
-          className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm"
+          className="bg-muted border-input text-foreground h-9 text-sm"
         />
       </div>
       <div>
-        <label className="text-xs text-zinc-400 mb-1 block">Note (optional)</label>
+        <label className="text-xs text-subtle mb-1 block">Note (optional)</label>
         <Input
           placeholder="What happened?"
           autoFocus
           value={form.note}
           onChange={e => setForm(f => ({ ...f, note: e.target.value }))}
-          className="bg-zinc-800 border-zinc-700 text-white h-9 text-sm"
+          className="bg-muted border-input text-foreground h-9 text-sm"
         />
       </div>
       <div className="flex gap-2 justify-end">
@@ -133,7 +133,7 @@ export function AddInteractionForm({ situationId, onAdded }: AddInteractionFormP
           type="button"
           size="sm"
           variant="ghost"
-          className="text-zinc-400"
+          className="text-subtle"
           onClick={() => setOpen(false)}
         >
           Cancel

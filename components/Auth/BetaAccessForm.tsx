@@ -43,7 +43,7 @@ export function BetaAccessForm() {
         value={code}
         onChange={e => setCode(e.target.value)}
         placeholder="Beta access code"
-        className="bg-zinc-900 border-zinc-700 text-white"
+        className="bg-card border-input text-foreground"
       />
       <Button disabled={loading || !code.trim()} className="w-full bg-pink-500 hover:bg-pink-600 text-white">
         {loading ? 'Checking...' : 'Unlock beta access'}

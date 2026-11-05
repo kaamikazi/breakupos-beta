@@ -16,14 +16,14 @@ export function AuthOptions() {
       <Button
         onClick={() => signIn('github')}
         disabled={loading !== null}
-        className="w-full bg-zinc-800 hover:bg-zinc-700 text-white border border-zinc-700 h-11"
+        className="w-full bg-muted hover:bg-input text-foreground border border-input h-11"
       >
         {loading === 'github' ? 'Redirecting...' : 'Continue with GitHub'}
       </Button>
       <Button
         onClick={() => signIn('google')}
         disabled={loading !== null}
-        className="w-full bg-white hover:bg-zinc-100 text-zinc-900 h-11"
+        className="w-full border border-border bg-white hover:bg-zinc-100 text-zinc-900 h-11"
       >
         {loading === 'google' ? 'Redirecting...' : 'Continue with Google'}
       </Button>

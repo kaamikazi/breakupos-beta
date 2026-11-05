@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/ui/skeleton'
 
-const block = 'bg-zinc-800/60'
+const block = 'bg-muted/60'
 
 /** Generic page placeholder: title, subtitle, and a few content cards. */
 export function PageSkeleton({ width = 'max-w-5xl', cards = 3 }: { width?: string; cards?: number }) {
@@ -11,7 +11,7 @@ export function PageSkeleton({ width = 'max-w-5xl', cards = 3 }: { width?: strin
       <Skeleton className={`${block} h-4 w-96 max-w-full mb-8`} />
       <div className="space-y-4">
         {Array.from({ length: cards }, (_, i) => (
-          <div key={i} className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+          <div key={i} className="rounded-xl border border-border bg-card p-5">
             <Skeleton className={`${block} h-4 w-40 mb-4`} />
             <Skeleton className={`${block} h-3 w-full mb-2`} />
             <Skeleton className={`${block} h-3 w-5/6 mb-2`} />
@@ -39,9 +39,9 @@ export function PipelineSkeleton() {
         {Array.from({ length: 6 }, (_, col) => (
           <div key={col} className="w-[240px] shrink-0">
             <Skeleton className={`${block} h-5 w-28 mb-3`} />
-            <div className="rounded-lg bg-zinc-900/40 p-2 space-y-2 min-h-[200px]">
+            <div className="rounded-lg bg-card/40 p-2 space-y-2 min-h-[200px]">
               {Array.from({ length: (col % 3) + 1 }, (_, card) => (
-                <div key={card} className="rounded-lg border border-zinc-800 bg-zinc-900 p-3">
+                <div key={card} className="rounded-lg border border-border bg-card p-3">
                   <div className="flex items-center gap-2 mb-3">
                     <Skeleton className={`${block} size-6 rounded-full`} />
                     <Skeleton className={`${block} h-4 w-24`} />

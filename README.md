@@ -97,6 +97,7 @@ supabase/
 
 ## Feature Set
 
+- Light, dark, and system themes (navbar toggle; theme tokens in `app/globals.css`)
 - Pipeline board with drag-and-drop stages
 - Situation detail pages with vibe, investment, flags, private notes, vault, and score breakdown
 - No-contact mode with streak, relapse log, emergency screen, reasons, and milestones

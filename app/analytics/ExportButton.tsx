@@ -43,7 +43,7 @@ export function ExportButton({ isPro }: ExportButtonProps) {
     <Button
       size="sm"
       variant="outline"
-      className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 shrink-0"
+      className="border-input text-soft hover:bg-muted shrink-0"
       onClick={handleExport}
       disabled={loading}
       title={isPro ? 'Download all your data as CSV' : 'Pro feature'}

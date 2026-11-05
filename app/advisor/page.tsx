@@ -24,17 +24,17 @@ export default async function AdvisorPage() {
 
   return (
     <div className="max-w-3xl mx-auto px-4 py-8">
-      <h1 className="text-2xl font-bold text-white mb-2">AI Advisor</h1>
-      <p className="text-sm text-zinc-400 mb-8">
+      <h1 className="text-2xl font-bold text-foreground mb-2">AI Advisor</h1>
+      <p className="text-sm text-subtle mb-8">
         Brutally honest. Context-aware. Available per situation on the detail page.
         {prof.plan === 'free' && (
-          <span className="text-pink-400"> {prof.ai_advice_limit - prof.ai_advice_used} uses remaining this month.</span>
+          <span className="text-pink-600 dark:text-pink-400"> {prof.ai_advice_limit - prof.ai_advice_used} uses remaining this month.</span>
         )}
       </p>
 
       <PlanGate isPro={prof.plan === 'pro'} feature="AI Advisor (unlimited)">
         {(advice ?? []).length === 0 ? (
-          <div className="text-center py-16 text-zinc-500">
+          <div className="text-center py-16 text-muted-foreground">
             <p className="text-4xl mb-3">🤖</p>
             <p className="text-sm">No advice yet.</p>
             <p className="text-xs mt-1">Open a situation and ask something.</p>

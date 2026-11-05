@@ -33,8 +33,8 @@ export function PlanGate({ children, isPro, feature = 'This feature' }: PlanGate
   return (
     <Card className="border-pink-500/30 bg-pink-500/5 p-6 text-center">
       <div className="mb-2 text-2xl">🔒</div>
-      <h3 className="mb-1 font-semibold text-white">{feature} is Pro only</h3>
-      <p className="mb-4 text-sm text-zinc-400">
+      <h3 className="mb-1 font-semibold text-foreground">{feature} is Pro only</h3>
+      <p className="mb-4 text-sm text-subtle">
         Upgrade to BreakupOS Pro for advanced analytics, message analyzer, weekly coach, dating AI tools, advanced filters, and more daily likes.
       </p>
       <Button onClick={handleUpgrade} disabled={loading} className="bg-pink-500 text-white hover:bg-pink-600">

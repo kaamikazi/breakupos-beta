@@ -101,15 +101,15 @@ export function DatingOnboardingClient() {
   }
 
   return (
-    <form onSubmit={submit} className="mx-auto max-w-3xl rounded-xl border border-zinc-800 bg-zinc-900 p-5">
+    <form onSubmit={submit} className="mx-auto max-w-3xl rounded-xl border border-border bg-card p-5">
       <div className="mb-5">
-        <div className="mb-2 flex items-center justify-between text-sm text-zinc-400">
+        <div className="mb-2 flex items-center justify-between text-sm text-subtle">
           <span>Step {step} of {steps.length}: {steps[step - 1]}</span>
           <span>{progress}%</span>
         </div>
-        <div className="h-2 overflow-hidden rounded-full bg-zinc-800"><div className="h-full bg-pink-500" style={{ width: `${progress}%` }} /></div>
+        <div className="h-2 overflow-hidden rounded-full bg-muted"><div className="h-full bg-pink-500" style={{ width: `${progress}%` }} /></div>
       </div>
-      {error && <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-200">{error}</div>}
+      {error && <div className="mb-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-sm text-red-800 dark:text-red-200">{error}</div>}
 
       {step === 1 && <div className="grid gap-4">
         <Input value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="Display name or nickname" />
@@ -126,7 +126,7 @@ export function DatingOnboardingClient() {
 
       {step === 3 && <div className="grid gap-3">
         <Input value={interests} onChange={event => setInterests(event.target.value)} placeholder="coffee, books, hiking" />
-        <p className="text-sm text-zinc-400">Add a few interests so compatibility previews have something real to work with.</p>
+        <p className="text-sm text-subtle">Add a few interests so compatibility previews have something real to work with.</p>
       </div>}
 
       {step === 4 && <div className="grid gap-3">
@@ -135,20 +135,20 @@ export function DatingOnboardingClient() {
           if (file) void uploadPhoto(file)
           event.currentTarget.value = ''
         }} />
-        <p className="text-sm text-zinc-400">{photoCount} uploaded. Add at least one clear photo. JPG, PNG, or WebP, max 5MB.</p>
+        <p className="text-sm text-subtle">{photoCount} uploaded. Add at least one clear photo. JPG, PNG, or WebP, max 5MB.</p>
       </div>}
 
-      {step === 5 && <div className="grid gap-4 text-sm leading-relaxed text-zinc-300">
+      {step === 5 && <div className="grid gap-4 text-sm leading-relaxed text-soft">
         <p>Keep early chats respectful, consensual, and low-pressure. Do not use the app for harassment, coercion, threats, stalking, explicit pressure, minor/underage contact, scams, or crisis escalation.</p>
         <p>Breakup OS AI can be wrong. Use it as reflection, not proof, therapy, legal advice, or emergency support.</p>
-        <label className="flex items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
+        <label className="flex items-start gap-3 rounded-lg border border-border bg-background p-3">
           <input type="checkbox" checked={acceptedSafety} onChange={event => setAcceptedSafety(event.target.checked)} className="mt-1" />
           <span>I understand the safety and privacy expectations.</span>
         </label>
       </div>}
 
       <div className="mt-6 flex justify-between gap-3">
-        <Button type="button" variant="outline" disabled={step === 1} onClick={() => setStep(current => Math.max(1, current - 1))} className="border-zinc-700 text-zinc-300">Back</Button>
+        <Button type="button" variant="outline" disabled={step === 1} onClick={() => setStep(current => Math.max(1, current - 1))} className="border-input text-soft">Back</Button>
         {step < steps.length ? (
           <Button type="button" onClick={() => setStep(current => Math.min(steps.length, current + 1))} className="bg-pink-500 text-white hover:bg-pink-600">Continue</Button>
         ) : (
@@ -161,7 +161,7 @@ export function DatingOnboardingClient() {
 
 function Select<T extends string>({ value, onChange, options, labels }: { value: T; onChange: (value: T) => void; options: readonly T[]; labels: Record<T, string> }) {
   return (
-    <select value={value} onChange={event => onChange(event.target.value as T)} className="h-10 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100">
+    <select value={value} onChange={event => onChange(event.target.value as T)} className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground">
       {options.map(option => <option key={option} value={option}>{labels[option]}</option>)}
     </select>
   )

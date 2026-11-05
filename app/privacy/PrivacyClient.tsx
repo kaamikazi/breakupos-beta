@@ -75,9 +75,9 @@ export function PrivacyClient() {
 
   return (
     <div className="space-y-6">
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-        <h2 className="text-lg font-semibold text-white mb-2">Local App Lock</h2>
-        <p className="text-sm text-zinc-400 mb-4">
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h2 className="text-lg font-semibold text-foreground mb-2">Local App Lock</h2>
+        <p className="text-sm text-subtle mb-4">
           Saves a lightweight PIN in this browser only. TODO: replace with server-backed encryption before treating this as strong security.
         </p>
         <div className="flex flex-col sm:flex-row gap-2">
@@ -85,40 +85,40 @@ export function PrivacyClient() {
             value={pin}
             onChange={e => setPin(e.target.value)}
             placeholder={savedPin ? 'PIN saved locally' : 'Create a local PIN'}
-            className="bg-zinc-800 border-zinc-700 text-white"
+            className="bg-muted border-input text-foreground"
           />
           <Button onClick={savePin} className="bg-pink-500 hover:bg-pink-600 text-white">Save PIN</Button>
           {savedPin && (
-            <Button onClick={clearPin} variant="outline" className="border-zinc-700 text-zinc-300 hover:bg-zinc-800">
+            <Button onClick={clearPin} variant="outline" className="border-input text-soft hover:bg-muted">
               Clear
             </Button>
           )}
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-        <h2 className="text-lg font-semibold text-white mb-2">Panic Hide</h2>
-        <p className="text-sm text-zinc-400 mb-4">
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h2 className="text-lg font-semibold text-foreground mb-2">Panic Hide</h2>
+        <p className="text-sm text-subtle mb-4">
           Hide names on shared screens and switch visible labels to anonymous placeholders.
         </p>
-        <Button onClick={toggleAnonymous} variant="outline" className="border-zinc-700 text-zinc-300 hover:bg-zinc-800">
+        <Button onClick={toggleAnonymous} variant="outline" className="border-input text-soft hover:bg-muted">
           {anonymous ? 'Show Names' : 'Hide Names'}
         </Button>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-        <h2 className="text-lg font-semibold text-white mb-2">Export Data</h2>
-        <p className="text-sm text-zinc-400 mb-4">
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h2 className="text-lg font-semibold text-foreground mb-2">Export Data</h2>
+        <p className="text-sm text-subtle mb-4">
           Download your profile, situations, interactions, and AI advice as JSON.
         </p>
-        <Button onClick={exportData} variant="outline" className="border-zinc-700 text-zinc-300 hover:bg-zinc-800">
+        <Button onClick={exportData} variant="outline" className="border-input text-soft hover:bg-muted">
           Export All Data
         </Button>
       </div>
 
       <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-5">
-        <h2 className="text-lg font-semibold text-white mb-2">Delete Relationship Data</h2>
-        <p className="text-sm text-red-100/80 mb-4">
+        <h2 className="text-lg font-semibold text-foreground mb-2">Delete Relationship Data</h2>
+        <p className="text-sm text-red-800/80 dark:text-red-100/80 mb-4">
           Removes situations, interactions, and advice while keeping your account/profile.
         </p>
         <Button onClick={deleteAll} disabled={deleting} className="bg-red-500 hover:bg-red-600 text-white">

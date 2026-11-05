@@ -26,7 +26,7 @@ export function VibeSelector({ value, onChange }: VibeSelectorProps) {
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm transition-all border ${
             value === vibe.id
               ? 'border-transparent text-zinc-900 font-medium'
-              : 'border-zinc-700 text-zinc-400 hover:border-zinc-500'
+              : 'border-input text-subtle hover:border-muted-foreground'
           }`}
           style={value === vibe.id ? { backgroundColor: VIBE_COLORS[vibe.id] } : {}}
         >

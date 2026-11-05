@@ -40,8 +40,8 @@ export default async function AnalyticsPage() {
     <div className="max-w-7xl mx-auto px-4 py-8">
       <div className="flex items-start justify-between gap-4 mb-8">
         <div>
-          <h1 className="text-2xl font-bold text-white mb-2">Analytics</h1>
-          <p className="text-sm text-zinc-400">The data does not gaslight you.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-2">Analytics</h1>
+          <p className="text-sm text-subtle">The data does not gaslight you.</p>
         </div>
         <ExportButton isPro={prof?.plan === 'pro'} />
       </div>
@@ -64,9 +64,9 @@ export default async function AnalyticsPage() {
           { label: 'Total Investment', value: totalInvestment },
           { label: 'Emotional ROI', value: emotionalROI },
         ].map(stat => (
-          <div key={stat.label} className="bg-zinc-900 border border-zinc-800 rounded-xl p-4">
-            <div className="text-2xl font-bold text-white">{stat.value}</div>
-            <div className="text-xs text-zinc-500 mt-1">{stat.label}</div>
+          <div key={stat.label} className="bg-card border border-border rounded-xl p-4">
+            <div className="text-2xl font-bold text-foreground">{stat.value}</div>
+            <div className="text-xs text-muted-foreground mt-1">{stat.label}</div>
           </div>
         ))}
       </div>

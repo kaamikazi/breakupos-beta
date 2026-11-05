@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Bell, ChevronDown, Eye, EyeOff, LogOut, Menu, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { ThemeSegmented, ThemeToggle } from '@/components/shared/ThemeToggle'
 import { createClient } from '@/lib/supabase'
 import type { Profile } from '@/types'
 
@@ -77,7 +78,7 @@ function isActive(pathname: string, href: string) {
 
 function linkClass(active: boolean) {
   return `px-3 py-1.5 rounded-md text-sm whitespace-nowrap transition-colors ${
-    active ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:text-white hover:bg-zinc-800/50'
+    active ? 'bg-muted text-foreground' : 'text-subtle hover:text-foreground hover:bg-muted/50'
   }`
 }
 
@@ -151,10 +152,10 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
   const unreadLabel = unreadCount > 9 ? '9+' : String(unreadCount)
 
   return (
-    <nav aria-label="Main" className="sticky top-0 z-50 border-b border-zinc-800">
+    <nav aria-label="Main" className="sticky top-0 z-50 border-b border-border">
       {/* Blur lives on its own layer: backdrop-filter on <nav> itself would become the
           containing block for the fixed mobile menu and collapse it to the bar's height. */}
-      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-zinc-950/90 backdrop-blur-sm" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-background/90 backdrop-blur-sm" />
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-50 focus:rounded-md focus:bg-pink-500 focus:px-3 focus:py-1.5 focus:text-sm focus:text-white"
@@ -162,7 +163,7 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
         Skip to content
       </a>
       <div className="max-w-7xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
-        <Link href={profile ? '/dashboard' : '/'} className="font-bold text-white text-lg tracking-tight shrink-0">
+        <Link href={profile ? '/dashboard' : '/'} className="font-bold text-foreground text-lg tracking-tight shrink-0">
           Breakup<span className="text-pink-500">OS</span>
         </Link>
 
@@ -188,7 +189,7 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
                 <ChevronDown className={`size-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
               </button>
               {moreOpen && (
-                <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-zinc-800 bg-zinc-950 p-1 shadow-xl animate-in fade-in-0 zoom-in-95 duration-100">
+                <div className="absolute right-0 top-full mt-2 w-48 rounded-lg border border-border bg-background p-1 shadow-xl animate-in fade-in-0 zoom-in-95 duration-100">
                   {SECONDARY_LINKS.map(link => {
                     const active = isActive(pathname, link.href)
                     return (
@@ -214,7 +215,7 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
               href={betaFeedbackUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="hidden sm:inline text-xs font-medium text-zinc-400 transition-colors hover:text-white"
+              className="hidden sm:inline text-xs font-medium text-subtle transition-colors hover:text-foreground"
             >
               Feedback
             </a>
@@ -230,14 +231,14 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
                 </Link>
               )}
               {profile.plan === 'pro' && (
-                <span className="hidden sm:inline text-xs text-cyan-400 font-medium">PRO</span>
+                <span className="hidden sm:inline text-xs text-cyan-600 dark:text-cyan-400 font-medium">PRO</span>
               )}
               <Link
                 href="/notifications"
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
                 aria-current={isActive(pathname, '/notifications') ? 'page' : undefined}
                 className={`relative inline-flex size-8 items-center justify-center rounded-md transition-colors ${
-                  isActive(pathname, '/notifications') ? 'bg-zinc-800 text-white' : 'text-zinc-400 hover:bg-zinc-800/50 hover:text-white'
+                  isActive(pathname, '/notifications') ? 'bg-muted text-foreground' : 'text-subtle hover:bg-muted/50 hover:text-foreground'
                 }`}
               >
                 <Bell className="size-4" aria-hidden="true" />
@@ -253,17 +254,18 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
                 aria-pressed={panicHidden}
                 title={panicHidden ? 'Show names' : 'Hide names (for shared screens)'}
                 aria-label={panicHidden ? 'Show names' : 'Hide names'}
-                className="inline-flex size-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800/50 hover:text-white"
+                className="inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors hover:bg-muted/50 hover:text-foreground"
               >
                 {panicHidden ? <EyeOff className="size-4" aria-hidden="true" /> : <Eye className="size-4" aria-hidden="true" />}
               </button>
+              <ThemeToggle className="hidden lg:inline-flex" />
               <button
                 type="button"
                 onClick={handleSignOut}
                 disabled={signingOut}
                 title="Sign out"
                 aria-label="Sign out"
-                className="hidden lg:inline-flex size-8 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-800/50 hover:text-white disabled:opacity-50"
+                className="hidden lg:inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors hover:bg-muted/50 hover:text-foreground disabled:opacity-50"
               >
                 <LogOut className="size-4" aria-hidden="true" />
               </button>
@@ -273,15 +275,18 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
                 aria-expanded={mobileOpen}
                 aria-controls="mobile-nav"
                 aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-                className="lg:hidden inline-flex size-8 items-center justify-center rounded-md text-zinc-300 transition-colors hover:bg-zinc-800/50 hover:text-white"
+                className="lg:hidden inline-flex size-8 items-center justify-center rounded-md text-soft transition-colors hover:bg-muted/50 hover:text-foreground"
               >
                 {mobileOpen ? <X className="size-5" aria-hidden="true" /> : <Menu className="size-5" aria-hidden="true" />}
               </button>
             </>
           ) : (
-            <Link href="/auth" className={cn(buttonVariants({ size: 'sm' }), 'bg-pink-500 hover:bg-pink-600 text-white')}>
-              Get Started
-            </Link>
+            <>
+              <ThemeToggle />
+              <Link href="/auth" className={cn(buttonVariants({ size: 'sm' }), 'bg-pink-500 hover:bg-pink-600 text-white')}>
+                Get Started
+              </Link>
+            </>
           )}
         </div>
       </div>
@@ -289,12 +294,12 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
       {profile && mobileOpen && (
         <div
           id="mobile-nav"
-          className="lg:hidden fixed inset-x-0 top-14 bottom-0 overflow-y-auto border-t border-zinc-800 bg-zinc-950 px-4 pb-8 pt-4 animate-in fade-in-0 slide-in-from-top-2 duration-150"
+          className="lg:hidden fixed inset-x-0 top-14 bottom-0 overflow-y-auto border-t border-border bg-background px-4 pb-8 pt-4 animate-in fade-in-0 slide-in-from-top-2 duration-150"
         >
           <div className="grid grid-cols-2 gap-x-4 gap-y-6">
             {MOBILE_GROUPS.map(group => (
               <div key={group.title}>
-                <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-zinc-500">{group.title}</p>
+                <p className="mb-2 px-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">{group.title}</p>
                 <div className="flex flex-col gap-0.5">
                   {group.links.map(link => {
                     const active = isActive(pathname, link.href)
@@ -316,7 +321,10 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
               </div>
             ))}
           </div>
-          <div className="mt-8 flex flex-col gap-2 border-t border-zinc-800 pt-6">
+          <div className="mt-8 flex flex-col gap-2 border-t border-border pt-6">
+            <p className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Appearance</p>
+            <ThemeSegmented />
+            <div className="h-2" aria-hidden="true" />
             {profile.plan === 'free' && (
               <Link href="/pricing" className={cn(buttonVariants(), 'w-full bg-pink-500 hover:bg-pink-600 text-white')}>
                 Upgrade to Pro
@@ -327,14 +335,14 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
                 href={betaFeedbackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={cn(buttonVariants({ variant: 'outline' }), 'w-full border-zinc-700 text-zinc-300')}
+                className={cn(buttonVariants({ variant: 'outline' }), 'w-full border-input text-soft')}
               >
                 Send feedback
               </a>
             )}
             <Button
               variant="ghost"
-              className="w-full text-zinc-400 hover:text-white"
+              className="w-full text-subtle hover:text-foreground"
               onClick={handleSignOut}
               disabled={signingOut}
             >

@@ -32,7 +32,7 @@ export function CompatibilityRing({ score, size = 80, showLabel = true }: Compat
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#27272a"
+            stroke="var(--border)"
             strokeWidth={6}
           />
           <circle
@@ -53,7 +53,7 @@ export function CompatibilityRing({ score, size = 80, showLabel = true }: Compat
         </div>
       </div>
       {showLabel && (
-        <span className="text-xs text-zinc-400 text-center max-w-[80px] leading-tight">{label}</span>
+        <span className="text-xs text-subtle text-center max-w-[80px] leading-tight">{label}</span>
       )}
     </div>
   )

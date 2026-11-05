@@ -19,9 +19,9 @@ export default async function DatingOnboardingPage() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
       <div className="mx-auto mb-6 max-w-3xl text-center">
-        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Dating onboarding</p>
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">Build a safer, clearer dating profile</h1>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">Dating onboarding</p>
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Build a safer, clearer dating profile</h1>
+        <p className="mt-3 text-sm leading-relaxed text-subtle">
           Five quick steps to set expectations, add a photo, and open discovery without oversharing.
         </p>
       </div>

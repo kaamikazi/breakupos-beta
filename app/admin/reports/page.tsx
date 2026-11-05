@@ -28,9 +28,9 @@ export default async function AdminReportsPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6">
-        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Admin only</p>
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">Dating reports moderation</h1>
-        <p className="mt-2 text-sm text-zinc-400">
+        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">Admin only</p>
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Dating reports moderation</h1>
+        <p className="mt-2 text-sm text-subtle">
           Review reports for harassment, scams, explicit content, fake profiles, underage concerns, spam, and other safety issues.
         </p>
       </div>

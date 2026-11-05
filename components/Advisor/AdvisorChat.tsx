@@ -90,21 +90,21 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Tone</label>
+            <label className="text-xs text-subtle mb-1 block">Tone</label>
             <Select items={TONE_LABELS} value={tone} onValueChange={v => setTone(v as AdvisorTone)}>
-              <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white">
+              <SelectTrigger className="bg-card border-input text-foreground">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-zinc-700">
-                <SelectItem value="gentle" className="text-white">Gentle</SelectItem>
-                <SelectItem value="brutal" className="text-white">Brutal</SelectItem>
-                <SelectItem value="therapist" className="text-white">Therapist-ish</SelectItem>
-                <SelectItem value="best_friend" className="text-white">Best friend</SelectItem>
+              <SelectContent className="bg-card border-input">
+                <SelectItem value="gentle" className="text-foreground">Gentle</SelectItem>
+                <SelectItem value="brutal" className="text-foreground">Brutal</SelectItem>
+                <SelectItem value="therapist" className="text-foreground">Therapist-ish</SelectItem>
+                <SelectItem value="best_friend" className="text-foreground">Best friend</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div>
-            <label className="text-xs text-zinc-400 mb-1 block">Mode</label>
+            <label className="text-xs text-subtle mb-1 block">Mode</label>
             <Select
               items={MODE_LABELS}
               value={mode}
@@ -114,13 +114,13 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
                 setAdviceType(nextMode === 'draft_reply' ? 'draft_reply' : nextMode === 'analyze_message' ? 'message_analysis' : 'general')
               }}
             >
-              <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white">
+              <SelectTrigger className="bg-card border-input text-foreground">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="bg-zinc-900 border-zinc-700">
-                <SelectItem value="advice" className="text-white">Advice</SelectItem>
-                <SelectItem value="draft_reply" className="text-white">Draft my reply</SelectItem>
-                <SelectItem value="analyze_message" className="text-white">Analyze this message</SelectItem>
+              <SelectContent className="bg-card border-input">
+                <SelectItem value="advice" className="text-foreground">Advice</SelectItem>
+                <SelectItem value="draft_reply" className="text-foreground">Draft my reply</SelectItem>
+                <SelectItem value="analyze_message" className="text-foreground">Analyze this message</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -132,7 +132,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
               key={`${p.type}-${p.mode}`}
               size="sm"
               variant="outline"
-              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 text-xs"
+              className="border-input text-soft hover:bg-muted text-xs"
               onClick={() => {
                 setMode(p.mode)
                 setAdviceType(p.type)
@@ -150,7 +150,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
             value={messageText}
             onChange={e => setMessageText(e.target.value)}
             placeholder="Paste the message or conversation text here..."
-            className="bg-zinc-900 border-zinc-700 text-white text-sm resize-none"
+            className="bg-card border-input text-foreground text-sm resize-none"
             rows={5}
           />
         )}
@@ -160,7 +160,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
             value={question}
             onChange={e => setQuestion(e.target.value)}
             placeholder={mode === 'draft_reply' ? 'What do you want this reply to accomplish?' : 'Ask about this specific situation...'}
-            className="bg-zinc-900 border-zinc-700 text-white text-sm resize-none"
+            className="bg-card border-input text-foreground text-sm resize-none"
             rows={3}
             onKeyDown={e => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
@@ -170,7 +170,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
             }}
           />
           <div className="flex items-center justify-between gap-3">
-            <span className="hidden text-xs text-zinc-600 sm:inline">Ctrl/⌘ + Enter to send</span>
+            <span className="hidden text-xs text-faint sm:inline">Ctrl/⌘ + Enter to send</span>
             <Button
               onClick={() => askAdvisor(question, adviceType)}
               disabled={loading || !question.trim()}
@@ -184,7 +184,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
 
         {advice.length > 0 && (
           <div className="space-y-3">
-            <h4 className="text-xs font-medium text-zinc-500 uppercase tracking-wider">Advice History</h4>
+            <h4 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Advice History</h4>
             {advice.map(a => <AdviceCard key={a.id} advice={a} />)}
           </div>
         )}

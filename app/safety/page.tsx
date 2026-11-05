@@ -31,21 +31,21 @@ export default function SafetyPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-8">
       <div className="mb-8">
-        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Safety Center</p>
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">Date with clarity, not pressure</h1>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">Safety Center</p>
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Date with clarity, not pressure</h1>
+        <p className="mt-3 text-sm leading-relaxed text-subtle">
           Concise guidance for dating, chat, privacy, AI limits, and what to do when something feels unsafe.
         </p>
       </div>
       <div className="grid gap-4">
         {sections.map(section => (
-          <section key={section.title} className="rounded-xl border border-zinc-800 bg-zinc-900 p-5">
-            <h2 className="text-lg font-semibold text-white">{section.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-zinc-400">{section.body}</p>
+          <section key={section.title} className="rounded-xl border border-border bg-card p-5">
+            <h2 className="text-lg font-semibold text-foreground">{section.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-subtle">{section.body}</p>
           </section>
         ))}
       </div>
-      <div className="mt-6 rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm text-cyan-100">
+      <div className="mt-6 rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm text-cyan-800 dark:text-cyan-100">
         Need data controls? Visit <Link href="/privacy" className="font-medium underline">Privacy</Link> to export or delete your data.
       </div>
     </div>

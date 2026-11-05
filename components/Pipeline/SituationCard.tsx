@@ -62,13 +62,13 @@ export function SituationCard({ situation }: SituationCardProps) {
       onPointerEnter={prefetch}
       onFocus={prefetch}
       aria-label={`${situation.name}, compatibility ${situation.compatibility}. Press Enter to open, Space to move.`}
-      className="bg-zinc-900 border border-zinc-800 rounded-lg p-3 cursor-pointer hover:border-zinc-600 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 transition-all select-none group outline-none focus-visible:ring-2 focus-visible:ring-pink-500/60 touch-manipulation"
+      className="bg-card border border-border rounded-lg p-3 cursor-pointer hover:border-muted-foreground/60 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-black/30 transition-all select-none group outline-none focus-visible:ring-2 focus-visible:ring-pink-500/60 touch-manipulation"
     >
       {/* Header */}
       <div className="flex items-start justify-between gap-2 mb-2">
         <div className="flex items-center gap-2 min-w-0">
           <span className="text-xl shrink-0">{situation.avatar_emoji}</span>
-          <span className="font-medium text-white text-sm truncate sensitive-name">{situation.name}</span>
+          <span className="font-medium text-foreground text-sm truncate sensitive-name">{situation.name}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {/* Vibe dot */}
@@ -92,7 +92,7 @@ export function SituationCard({ situation }: SituationCardProps) {
 
       {/* Last interaction */}
       {daysSinceLast !== null && (
-        <div className={`mt-1.5 text-xs ${daysSinceLast > 7 ? 'text-red-400' : 'text-zinc-500'}`}>
+        <div className={`mt-1.5 text-xs ${daysSinceLast > 7 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
           {daysSinceLast === 0
             ? 'Today'
             : daysSinceLast === 1
@@ -103,7 +103,7 @@ export function SituationCard({ situation }: SituationCardProps) {
 
       {/* Top red flag */}
       {topRedFlag && (
-        <div className="mt-1.5 text-xs text-red-400 truncate">
+        <div className="mt-1.5 text-xs text-red-600 dark:text-red-400 truncate">
           🚩 {topRedFlag}
         </div>
       )}

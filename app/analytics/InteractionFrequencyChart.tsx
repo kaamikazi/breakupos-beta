@@ -28,28 +28,28 @@ export function InteractionFrequencyChart({ interactions }: InteractionFrequency
   }, [interactions])
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-white mb-4">Interaction Frequency (Last 30 Days)</h3>
+    <div className="bg-card border border-border rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-foreground mb-4">Interaction Frequency (Last 30 Days)</h3>
       <ResponsiveContainer width="100%" height={200}>
         <BarChart data={data}>
-          <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
           <XAxis
             dataKey="date"
-            tick={{ fill: '#71717a', fontSize: 10 }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             interval={4}
           />
           <YAxis
-            tick={{ fill: '#71717a', fontSize: 10 }}
+            tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }}
             tickLine={false}
             axisLine={false}
             allowDecimals={false}
           />
           <Tooltip
-            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
-            labelStyle={{ color: '#fff', fontSize: 12 }}
-            cursor={{ fill: '#27272a' }}
+            contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)', fontSize: 12 }}
+            cursor={{ fill: 'var(--border)' }}
           />
           <Bar dataKey="count" fill="#00e5ff" radius={[2, 2, 0, 0]} />
         </BarChart>

@@ -213,25 +213,25 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
 
   return (
     <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
-      <Card className="border-zinc-800 bg-zinc-900">
+      <Card className="border-border bg-card">
         <CardHeader>
-          <CardTitle className="text-white">Dating profile</CardTitle>
+          <CardTitle className="text-foreground">Dating profile</CardTitle>
           <CardDescription>
             Use a nickname if you want a softer privacy boundary while you test discovery.
           </CardDescription>
         </CardHeader>
         <CardContent className="grid gap-4">
-          <div className="flex flex-col gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 rounded-lg border border-border bg-background p-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <div className="text-sm font-medium text-white">Trust status</div>
+              <div className="text-sm font-medium text-foreground">Trust status</div>
               <Badge variant="outline" className="mt-1">{verificationBadge.label}</Badge>
             </div>
-            <Button type="button" onClick={requestVerification} disabled={verificationStatus === 'pending' || verificationStatus === 'verified'} variant="outline" className="border-zinc-700 text-zinc-300">
+            <Button type="button" onClick={requestVerification} disabled={verificationStatus === 'pending' || verificationStatus === 'verified'} variant="outline" className="border-input text-soft">
               {verificationStatus === 'pending' ? 'Pending review' : 'Request verification'}
             </Button>
           </div>
           {error && (
-            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
+            <div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-800 dark:text-red-200">
               {error}
             </div>
           )}
@@ -284,13 +284,13 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
               placeholder="Paste up to 6 image URLs, one per line."
               className="min-h-24"
             />
-            <p className="text-xs text-zinc-500">URL photos still work, but uploaded photos are safer to manage and delete from storage.</p>
+            <p className="text-xs text-muted-foreground">URL photos still work, but uploaded photos are safer to manage and delete from storage.</p>
           </div>
 
-          <div className="grid gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
+          <div className="grid gap-3 rounded-lg border border-border bg-background p-3">
             <div>
               <Label htmlFor="photo-upload">Upload profile photos</Label>
-              <p className="mt-1 text-xs text-zinc-500">JPG, PNG, or WebP. Max 5MB each. Photos are public for discovery display in this beta.</p>
+              <p className="mt-1 text-xs text-muted-foreground">JPG, PNG, or WebP. Max 5MB each. Photos are public for discovery display in this beta.</p>
             </div>
             <Input
               id="photo-upload"
@@ -306,23 +306,23 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
             {photos.length > 0 && (
               <div className="grid gap-2">
                 {[...photos].sort((a, b) => a.position - b.position).map((photo, index) => (
-                  <div key={photo.id} className="flex items-center gap-3 rounded-lg border border-zinc-800 bg-zinc-900 p-2">
+                  <div key={photo.id} className="flex items-center gap-3 rounded-lg border border-border bg-card p-2">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={photo.photo_url} alt="" className="size-14 rounded-md object-cover" />
-                    <div className="min-w-0 flex-1 text-xs text-zinc-400">
-                      <div className="font-medium text-zinc-200">{photo.source === 'upload' ? 'Uploaded photo' : 'URL photo'} {photo.is_primary ? '(primary)' : ''}</div>
+                    <div className="min-w-0 flex-1 text-xs text-subtle">
+                      <div className="font-medium text-foreground">{photo.source === 'upload' ? 'Uploaded photo' : 'URL photo'} {photo.is_primary ? '(primary)' : ''}</div>
                       <div>{photo.mime_type ?? 'external URL'}{photo.size_bytes ? ` · ${(photo.size_bytes / 1024 / 1024).toFixed(1)}MB` : ''}</div>
                     </div>
-                    <Button type="button" size="sm" variant="outline" disabled={index === 0} onClick={() => reorderPhoto(photo.id, -1)} className="border-zinc-700 text-zinc-300">Up</Button>
-                    <Button type="button" size="sm" variant="outline" disabled={index === photos.length - 1} onClick={() => reorderPhoto(photo.id, 1)} className="border-zinc-700 text-zinc-300">Down</Button>
-                    <Button type="button" size="sm" variant="outline" onClick={() => deletePhoto(photo.id)} className="border-red-500/40 text-red-200">Delete</Button>
+                    <Button type="button" size="sm" variant="outline" disabled={index === 0} onClick={() => reorderPhoto(photo.id, -1)} className="border-input text-soft">Up</Button>
+                    <Button type="button" size="sm" variant="outline" disabled={index === photos.length - 1} onClick={() => reorderPhoto(photo.id, 1)} className="border-input text-soft">Down</Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => deletePhoto(photo.id)} className="border-red-500/40 text-red-800 dark:text-red-200">Delete</Button>
                   </div>
                 ))}
               </div>
             )}
           </div>
 
-          <label className="flex items-start gap-3 rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-sm text-zinc-300">
+          <label className="flex items-start gap-3 rounded-lg border border-border bg-background p-3 text-sm text-soft">
             <input
               type="checkbox"
               checked={useNickname}
@@ -341,42 +341,42 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
       </Card>
 
       <aside className="grid content-start gap-4">
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-white">Preview</CardTitle>
+            <CardTitle className="text-foreground">Preview</CardTitle>
             <CardDescription>This is the lightweight card people will see in discovery.</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
-              <div className="aspect-[4/5] bg-zinc-800">
+            <div className="overflow-hidden rounded-xl border border-border bg-background">
+              <div className="aspect-[4/5] bg-muted">
                 {photoPreview[0] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={photoPreview[0]} alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <div className="flex h-full items-center justify-center text-sm text-zinc-500">Photo preview</div>
+                  <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Photo preview</div>
                 )}
               </div>
               <div className="space-y-2 p-4">
-                <div className="text-xl font-semibold text-white">
+                <div className="text-xl font-semibold text-foreground">
                   {displayName || 'Nickname'}{age ? `, ${age}` : ''}
                 </div>
-                <p className="text-sm text-zinc-400">{city || 'City optional'}</p>
-                <p className="line-clamp-4 text-sm text-zinc-300">{bio || 'Your bio will appear here.'}</p>
+                <p className="text-sm text-subtle">{city || 'City optional'}</p>
+                <p className="line-clamp-4 text-sm text-soft">{bio || 'Your bio will appear here.'}</p>
               </div>
             </div>
           </CardContent>
         </Card>
 
-        <Card className="border-zinc-800 bg-zinc-900">
+        <Card className="border-border bg-card">
           <CardHeader>
-            <CardTitle className="text-white">Profile quality</CardTitle>
+            <CardTitle className="text-foreground">Profile quality</CardTitle>
             <CardDescription>{quality.score}/100 completeness score</CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="mb-3 h-2 overflow-hidden rounded-full bg-zinc-800">
+            <div className="mb-3 h-2 overflow-hidden rounded-full bg-muted">
               <div className="h-full bg-cyan-300" style={{ width: `${quality.score}%` }} />
             </div>
-            <ul className="space-y-2 text-sm text-zinc-400">
+            <ul className="space-y-2 text-sm text-subtle">
               {quality.recommendations.length
                 ? quality.recommendations.slice(0, 4).map(item => <li key={item}>• {item}</li>)
                 : <li>Your profile is in strong shape for discovery.</li>}
@@ -384,7 +384,7 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
           </CardContent>
         </Card>
 
-        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm leading-relaxed text-cyan-100">
+        <div className="rounded-xl border border-cyan-500/20 bg-cyan-500/10 p-4 text-sm leading-relaxed text-cyan-800 dark:text-cyan-100">
           Breakup OS discovery is privacy-first beta software. Avoid minors, harassment, coercion, threats, stalking, exact routines, financial details, and crisis-sensitive content. Read the <Link href="/safety" className="underline">Safety Center</Link> before going live.
         </div>
       </aside>
@@ -407,11 +407,11 @@ function SelectField<T extends string>({
 }) {
   return (
     <label className="grid gap-2 text-sm">
-      <span className="font-medium text-zinc-200">{label}</span>
+      <span className="font-medium text-foreground">{label}</span>
       <select
         value={value}
         onChange={event => onChange(event.target.value as T)}
-        className="h-10 rounded-md border border-zinc-700 bg-zinc-950 px-3 text-sm text-zinc-100 outline-none focus:border-pink-500"
+        className="h-10 rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus:border-pink-500"
       >
         {options.map(option => (
           <option key={option} value={option}>{labels[option]}</option>

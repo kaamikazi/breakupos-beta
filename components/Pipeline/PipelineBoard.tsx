@@ -117,7 +117,7 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
       {situations.length > 0 && (
         <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="relative w-full sm:w-72">
-            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-zinc-500" aria-hidden="true" />
+            <Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
             <input
               type="search"
               value={query}
@@ -125,20 +125,20 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
               onKeyDown={e => { if (e.key === 'Escape') setQuery('') }}
               placeholder="Search by name or flag"
               aria-label="Search situations"
-              className="h-9 w-full rounded-lg border border-zinc-800 bg-zinc-900 pl-8 pr-8 text-sm text-white placeholder:text-zinc-500 outline-none transition-colors focus:border-pink-500/50 [&::-webkit-search-cancel-button]:hidden"
+              className="h-9 w-full rounded-lg border border-border bg-card pl-8 pr-8 text-sm text-foreground placeholder:text-muted-foreground outline-none transition-colors focus:border-pink-500/50 [&::-webkit-search-cancel-button]:hidden"
             />
             {filtering && (
               <button
                 type="button"
                 onClick={() => setQuery('')}
                 aria-label="Clear search"
-                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-zinc-500 hover:text-white"
+                className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-muted-foreground hover:text-foreground"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
             )}
           </div>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-muted-foreground">
             {filtering
               ? `${visibleSituations.length} of ${situations.length} match`
               : <><span className="sm:hidden">Press and hold a card to move it</span><span className="hidden sm:inline">Drag cards between columns · Space to pick up with keyboard</span></>}

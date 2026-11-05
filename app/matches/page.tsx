@@ -56,9 +56,9 @@ export default async function MatchesPage() {
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Matches</p>
-          <h1 className="text-3xl font-bold text-white sm:text-4xl">People who liked you back</h1>
-          <p className="mt-2 text-sm text-zinc-400">Open a match to chat, use safety controls, or track the connection in Breakup OS.</p>
+          <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">Matches</p>
+          <h1 className="text-3xl font-bold text-foreground sm:text-4xl">People who liked you back</h1>
+          <p className="mt-2 text-sm text-subtle">Open a match to chat, use safety controls, or track the connection in Breakup OS.</p>
         </div>
         <Link href="/discover">
           <Button className="bg-pink-500 text-white hover:bg-pink-600">Back to Discover</Button>
@@ -80,24 +80,24 @@ export default async function MatchesPage() {
             const inactive = isInactiveMatch(match.last_activity_at ?? match.created_at)
             const verification = getVerificationBadge(profile?.verification_status)
             return (
-              <Card key={match.id} className="border-zinc-800 bg-zinc-900">
+              <Card key={match.id} className="border-border bg-card">
                 <CardContent className="space-y-4 p-4">
-                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-zinc-800">
+                  <div className="aspect-[4/3] overflow-hidden rounded-lg bg-muted">
                     {photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={photo} alt="" className="h-full w-full object-cover" />
                     ) : (
-                      <div className="flex h-full items-center justify-center text-sm text-zinc-500">No photo</div>
+                      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">No photo</div>
                     )}
                   </div>
                   <div>
-                    <h2 className="text-xl font-semibold text-white">
+                    <h2 className="text-xl font-semibold text-foreground">
                       {profile ? `${profile.display_name}, ${profile.age}` : 'Unavailable profile'}
                     </h2>
-                    <p className="text-sm text-zinc-400">
+                    <p className="text-sm text-subtle">
                       Matched {formatDistanceToNow(new Date(match.created_at), { addSuffix: true })}
                     </p>
-                    {inactive && <p className="mt-1 text-xs text-amber-300">Inactive lately. Restart gently if you reach out.</p>}
+                    {inactive && <p className="mt-1 text-xs text-amber-700 dark:text-amber-300">Inactive lately. Restart gently if you reach out.</p>}
                   </div>
                   {profile && (
                     <div className="flex flex-wrap gap-2">
@@ -107,7 +107,7 @@ export default async function MatchesPage() {
                     </div>
                   )}
                   <Link href={`/matches/${match.id}`}>
-                    <Button className="w-full bg-zinc-100 text-zinc-950 hover:bg-white">
+                    <Button className="w-full bg-foreground text-background hover:bg-foreground/90">
                       <MessageCircle className="mr-2 size-4" /> Open chat
                     </Button>
                   </Link>

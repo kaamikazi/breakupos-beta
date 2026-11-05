@@ -59,53 +59,57 @@ export function AdvancedInsights({ situations, interactions }: AdvancedInsightsP
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-4">Emotional Investment Over Time</h3>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Emotional Investment Over Time</h3>
           <ResponsiveContainer width="100%" height={220}>
             <LineChart data={data.investmentOverTime}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" />
-              <XAxis dataKey="date" tick={{ fill: '#71717a', fontSize: 10 }} />
-              <YAxis domain={[0, 10]} tick={{ fill: '#71717a', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="date" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <YAxis domain={[0, 10]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)' }} />
               <Line type="monotone" dataKey="investment" stroke="#ff4d6d" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-4">Red Flags By Person</h3>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Red Flags By Person</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: '#71717a', fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fill: '#71717a', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)' }} />
               <Bar dataKey="redFlags" fill="#ef4444" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-4">Ghosting Frequency</h3>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Ghosting Frequency</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: '#71717a', fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fill: '#71717a', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)' }} />
               <Bar dataKey="ghosting" fill="#94a3b8" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-4">Interaction Consistency</h3>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-4">Interaction Consistency</h3>
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: '#71717a', fontSize: 10 }} />
-              <YAxis domain={[0, 100]} tick={{ fill: '#71717a', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <YAxis domain={[0, 100]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)' }} />
               <Bar dataKey="consistency" fill="#14b8a6" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
@@ -113,15 +117,15 @@ export function AdvancedInsights({ situations, interactions }: AdvancedInsightsP
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-2">Who Drains You Most</h3>
-          <p className="text-2xl font-bold text-white sensitive-name">{data.mostDraining?.name ?? 'No data yet'}</p>
-          <p className="text-sm text-zinc-500 mt-2">Based on high investment, low compatibility, and negative interactions.</p>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-2">Who Drains You Most</h3>
+          <p className="text-2xl font-bold text-foreground sensitive-name">{data.mostDraining?.name ?? 'No data yet'}</p>
+          <p className="text-sm text-muted-foreground mt-2">Based on high investment, low compatibility, and negative interactions.</p>
         </div>
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-          <h3 className="text-sm font-semibold text-white mb-2">Best Green Flag Ratio</h3>
-          <p className="text-2xl font-bold text-white sensitive-name">{data.bestGreenRatio?.name ?? 'No data yet'}</p>
-          <p className="text-sm text-zinc-500 mt-2">Highest share of green flags compared with total logged flags.</p>
+        <div className="bg-card border border-border rounded-xl p-5">
+          <h3 className="text-sm font-semibold text-foreground mb-2">Best Green Flag Ratio</h3>
+          <p className="text-2xl font-bold text-foreground sensitive-name">{data.bestGreenRatio?.name ?? 'No data yet'}</p>
+          <p className="text-sm text-muted-foreground mt-2">Highest share of green flags compared with total logged flags.</p>
         </div>
       </div>
     </div>

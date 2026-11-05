@@ -25,16 +25,16 @@ export function VibeMeter({ situations }: VibeMeterProps) {
 
   if (data.length === 0) {
     return (
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-        <h3 className="text-sm font-semibold text-white mb-4">Vibe Breakdown</h3>
-        <p className="text-sm text-zinc-500 text-center py-10">No data yet.</p>
+      <div className="bg-card border border-border rounded-xl p-5">
+        <h3 className="text-sm font-semibold text-foreground mb-4">Vibe Breakdown</h3>
+        <p className="text-sm text-muted-foreground text-center py-10">No data yet.</p>
       </div>
     )
   }
 
   return (
-    <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5">
-      <h3 className="text-sm font-semibold text-white mb-4">Vibe Breakdown</h3>
+    <div className="bg-card border border-border rounded-xl p-5">
+      <h3 className="text-sm font-semibold text-foreground mb-4">Vibe Breakdown</h3>
       <ResponsiveContainer width="100%" height={260}>
         <PieChart>
           <Pie
@@ -51,11 +51,11 @@ export function VibeMeter({ situations }: VibeMeterProps) {
             ))}
           </Pie>
           <Tooltip
-            contentStyle={{ backgroundColor: '#18181b', border: '1px solid #27272a', borderRadius: '8px' }}
-            labelStyle={{ color: '#fff' }}
+            contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+            labelStyle={{ color: 'var(--popover-foreground)' }}
           />
           <Legend
-            formatter={(value) => <span style={{ color: '#a1a1aa', fontSize: 12 }}>{value}</span>}
+            formatter={(value) => <span style={{ color: 'var(--subtle)', fontSize: 12 }}>{value}</span>}
           />
         </PieChart>
       </ResponsiveContainer>

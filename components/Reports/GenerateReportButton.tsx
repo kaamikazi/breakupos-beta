@@ -44,7 +44,7 @@ export function GenerateReportButton({ situationId, isPro }: GenerateReportButto
       onClick={generate}
       disabled={loading}
       variant="outline"
-      className="border-pink-500/40 text-pink-300 hover:bg-pink-500/10"
+      className="border-pink-500/40 text-pink-700 dark:text-pink-300 hover:bg-pink-500/10"
     >
       {loading ? 'Generating...' : 'Generate Report'}
     </Button>

@@ -16,7 +16,7 @@ export function HeartMeter({ value, max = 10, size = 'sm' }: HeartMeterProps) {
       {Array.from({ length: totalHearts }, (_, i) => (
         <span
           key={i}
-          className={i < hearts ? 'text-pink-500' : 'text-zinc-700'}
+          className={i < hearts ? 'text-pink-500' : 'text-dim'}
         >
           ♥
         </span>

@@ -19,9 +19,9 @@ export default async function DatingProfilePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div className="mb-6 max-w-3xl">
-        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-300">Private beta dating layer</p>
-        <h1 className="text-3xl font-bold text-white sm:text-4xl">Set up your dating profile</h1>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+        <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">Private beta dating layer</p>
+        <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Set up your dating profile</h1>
+        <p className="mt-3 text-sm leading-relaxed text-subtle">
           Create the profile people see in discovery. Use a nickname, keep sensitive identifiers out, and hide your profile any time.
         </p>
       </div>

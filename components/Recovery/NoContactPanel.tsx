@@ -83,15 +83,15 @@ export function NoContactPanel({
       <div className="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-5">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-semibold text-white">No-Contact Mode</h3>
-            <p className="text-sm text-emerald-100/80 mt-1">
+            <h3 className="text-lg font-semibold text-foreground">No-Contact Mode</h3>
+            <p className="text-sm text-emerald-800/80 dark:text-emerald-100/80 mt-1">
               The goal is not to win the breakup. The goal is to get your nervous system back.
             </p>
           </div>
           {noContactStarted ? (
             <div className="text-right">
-              <div className="text-4xl font-bold text-white">{streak}</div>
-              <div className="text-xs text-emerald-200">day streak since {format(parseISO(noContactStarted), 'MMM d')}</div>
+              <div className="text-4xl font-bold text-foreground">{streak}</div>
+              <div className="text-xs text-emerald-800 dark:text-emerald-200">day streak since {format(parseISO(noContactStarted), 'MMM d')}</div>
             </div>
           ) : (
             <Button onClick={startNoContact} className="bg-emerald-500 hover:bg-emerald-600 text-white">
@@ -102,13 +102,13 @@ export function NoContactPanel({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold text-white">Emergency Screen</h3>
+            <h3 className="text-sm font-semibold text-foreground">Emergency Screen</h3>
             <Button
               size="sm"
               variant="outline"
-              className="border-red-500/40 text-red-300 hover:bg-red-500/10"
+              className="border-red-500/40 text-red-700 dark:text-red-300 hover:bg-red-500/10"
               onClick={() => setEmergencyOpen(v => !v)}
             >
               Do Not Text
@@ -116,10 +116,10 @@ export function NoContactPanel({
           </div>
           {emergencyOpen && (
             <div className="bg-red-500/10 border border-red-500/20 rounded-lg p-4 space-y-3">
-              <p className="text-sm text-red-100">
+              <p className="text-sm text-red-800 dark:text-red-100">
                 Wait 20 minutes. Drink water. Send the message to a notes app, not to them. The urge will peak and pass.
               </p>
-              <ul className="space-y-1 text-sm text-zinc-300">
+              <ul className="space-y-1 text-sm text-soft">
                 {(reasons.length ? reasons.slice(0, 4) : ['They already showed you the pattern.', 'Silence is data.', 'Peace is better than a dopamine spike.']).map(item => (
                   <li key={item}>- {item}</li>
                 ))}
@@ -128,63 +128,63 @@ export function NoContactPanel({
           )}
 
           <div className="space-y-2">
-            <label className="text-xs text-zinc-400">Reason to stay no-contact</label>
+            <label className="text-xs text-subtle">Reason to stay no-contact</label>
             <div className="flex gap-2">
               <Input
                 value={reason}
                 onChange={e => setReason(e.target.value)}
                 placeholder="Because I deserve consistency."
-                className="bg-zinc-800 border-zinc-700 text-white"
+                className="bg-muted border-input text-foreground"
               />
               <Button onClick={addReason} className="bg-pink-500 hover:bg-pink-600 text-white">Add</Button>
             </div>
           </div>
           <div className="space-y-2">
             {reasons.length === 0 ? (
-              <p className="text-sm text-zinc-500">Add reasons for your future self. Future you has excellent taste.</p>
+              <p className="text-sm text-muted-foreground">Add reasons for your future self. Future you has excellent taste.</p>
             ) : reasons.map(item => (
-              <div key={item} className="text-sm text-zinc-300 bg-zinc-950 border border-zinc-800 rounded-md p-2">
+              <div key={item} className="text-sm text-soft bg-background border border-border rounded-md p-2">
                 {item}
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
-          <h3 className="text-sm font-semibold text-white">Relapse Log</h3>
+        <div className="bg-card border border-border rounded-xl p-5 space-y-4">
+          <h3 className="text-sm font-semibold text-foreground">Relapse Log</h3>
           <Textarea
             value={relapseNote}
             onChange={e => setRelapseNote(e.target.value)}
             placeholder="What happened, what triggered it, and what will help next time?"
-            className="bg-zinc-800 border-zinc-700 text-white min-h-[96px]"
+            className="bg-muted border-input text-foreground min-h-[96px]"
           />
-          <Button onClick={logRelapse} variant="outline" className="border-zinc-700 text-zinc-300 hover:bg-zinc-800">
+          <Button onClick={logRelapse} variant="outline" className="border-input text-soft hover:bg-muted">
             Log Relapse
           </Button>
           <div className="space-y-2">
             {relapses.length === 0 ? (
-              <p className="text-sm text-zinc-500">No relapses logged. Keep it boring. Boring is healing.</p>
+              <p className="text-sm text-muted-foreground">No relapses logged. Keep it boring. Boring is healing.</p>
             ) : relapses.map(item => (
-              <div key={item.id} className="text-sm text-zinc-300 border border-zinc-800 rounded-md p-2">
-                <span className="text-zinc-500">{format(parseISO(item.date), 'MMM d')}:</span> {item.note}
+              <div key={item.id} className="text-sm text-soft border border-border rounded-md p-2">
+                <span className="text-muted-foreground">{format(parseISO(item.date), 'MMM d')}:</span> {item.note}
               </div>
             ))}
           </div>
         </div>
       </div>
 
-      <div className="bg-zinc-900 border border-zinc-800 rounded-xl p-5 space-y-4">
+      <div className="bg-card border border-border rounded-xl p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-semibold text-white">Recovery Milestones</h3>
-            <p className="text-xs text-zinc-500">Next suggested milestone: {nextMilestone}</p>
+            <h3 className="text-sm font-semibold text-foreground">Recovery Milestones</h3>
+            <p className="text-xs text-muted-foreground">Next suggested milestone: {nextMilestone}</p>
           </div>
           <div className="flex gap-2">
             <Input
               value={milestone}
               onChange={e => setMilestone(e.target.value)}
               placeholder="Custom milestone"
-              className="bg-zinc-800 border-zinc-700 text-white h-9"
+              className="bg-muted border-input text-foreground h-9"
             />
             <Button size="sm" onClick={() => addMilestone()} className="bg-pink-500 hover:bg-pink-600 text-white">Add</Button>
           </div>
@@ -197,7 +197,7 @@ export function NoContactPanel({
               variant="outline"
               disabled={milestones.includes(item)}
               onClick={() => addMilestone(item)}
-              className="border-zinc-700 text-zinc-300 hover:bg-zinc-800 disabled:opacity-50"
+              className="border-input text-soft hover:bg-muted disabled:opacity-50"
             >
               {milestones.includes(item) ? `Done: ${item}` : item}
             </Button>
@@ -206,7 +206,7 @@ export function NoContactPanel({
         {milestones.length > 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {milestones.map(item => (
-              <div key={item} className="text-sm text-emerald-200 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
+              <div key={item} className="text-sm text-emerald-800 dark:text-emerald-200 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
                 {item}
               </div>
             ))}

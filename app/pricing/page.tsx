@@ -55,45 +55,45 @@ export default function PricingPage() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-16">
       <div className="mb-12 text-center">
-        <h1 className="mb-3 text-4xl font-bold text-white">Simple pricing.</h1>
-        <p className="text-zinc-400">Breakup intelligence, dating safety, and AI support in one Pro plan.</p>
+        <h1 className="mb-3 text-4xl font-bold text-foreground">Simple pricing.</h1>
+        <p className="text-subtle">Breakup intelligence, dating safety, and AI support in one Pro plan.</p>
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <Card className="border-zinc-800 bg-zinc-900 p-8">
+        <Card className="border-border bg-card p-8">
           <div className="mb-6">
-            <h2 className="mb-1 text-xl font-bold text-white">Free</h2>
-            <div className="text-4xl font-bold text-white">$0</div>
-            <div className="text-sm text-zinc-500">forever</div>
+            <h2 className="mb-1 text-xl font-bold text-foreground">Free</h2>
+            <div className="text-4xl font-bold text-foreground">$0</div>
+            <div className="text-sm text-muted-foreground">forever</div>
           </div>
           <ul className="mb-8 space-y-3">
             {FREE_FEATURES.map(feature => (
-              <li key={feature} className="flex items-center gap-2 text-sm text-zinc-300">
-                <span className="text-emerald-400">✓</span> {feature}
+              <li key={feature} className="flex items-center gap-2 text-sm text-soft">
+                <span className="text-emerald-600 dark:text-emerald-400">✓</span> {feature}
               </li>
             ))}
           </ul>
-          <Button variant="outline" className="w-full border-zinc-700 text-zinc-300" disabled>
+          <Button variant="outline" className="w-full border-input text-soft" disabled>
             Current Plan
           </Button>
         </Card>
 
-        <Card className="relative overflow-hidden border-pink-500/50 bg-zinc-900 p-8">
+        <Card className="relative overflow-hidden border-pink-500/50 bg-card p-8">
           <div className="absolute right-4 top-4">
             <Badge className="bg-pink-500 text-xs text-white">Most Popular</Badge>
           </div>
           <div className="mb-6">
-            <h2 className="mb-1 text-xl font-bold text-white">Pro</h2>
+            <h2 className="mb-1 text-xl font-bold text-foreground">Pro</h2>
             <div className="flex items-baseline gap-1">
-              <span className="text-4xl font-bold text-white">$7</span>
-              <span className="text-sm text-zinc-500">/month</span>
+              <span className="text-4xl font-bold text-foreground">$7</span>
+              <span className="text-sm text-muted-foreground">/month</span>
             </div>
-            <div className="text-sm text-zinc-500">Dating tools plus the full Breakup OS intelligence layer</div>
+            <div className="text-sm text-muted-foreground">Dating tools plus the full Breakup OS intelligence layer</div>
           </div>
           <ul className="mb-8 space-y-3">
             {PRO_FEATURES.map(feature => (
-              <li key={feature} className="flex items-center gap-2 text-sm text-zinc-300">
-                <span className="text-pink-400">✓</span> {feature}
+              <li key={feature} className="flex items-center gap-2 text-sm text-soft">
+                <span className="text-pink-600 dark:text-pink-400">✓</span> {feature}
               </li>
             ))}
           </ul>
@@ -103,7 +103,7 @@ export default function PricingPage() {
         </Card>
       </div>
 
-      <p className="mt-8 text-center text-xs text-zinc-600">
+      <p className="mt-8 text-center text-xs text-faint">
         Stripe controls payment state. No premium feature is unlocked unless your account is actually Pro.
       </p>
     </div>

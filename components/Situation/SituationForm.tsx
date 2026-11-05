@@ -75,35 +75,35 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
 
   return (
     <Dialog open={open} onOpenChange={v => !v && onClose()}>
-      <DialogContent className="bg-zinc-950 border-zinc-800 text-white sm:max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
+      <DialogContent className="bg-background border-border text-foreground sm:max-w-lg max-h-[calc(100dvh-2rem)] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="text-white">New Situation</DialogTitle>
+          <DialogTitle className="text-foreground">New Situation</DialogTitle>
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           {/* Avatar + Name */}
           <div className="flex gap-3">
             <div>
-              <Label className="text-zinc-400 text-xs mb-1 block">Avatar</Label>
+              <Label className="text-subtle text-xs mb-1 block">Avatar</Label>
               <Select value={form.avatar_emoji} onValueChange={(v) => setForm(f => ({ ...f, avatar_emoji: v ?? '🧑' }))}>
-                <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white w-16 h-9">
+                <SelectTrigger className="bg-card border-input text-foreground w-16 h-9">
                   <span className="text-xl">{form.avatar_emoji}</span>
                 </SelectTrigger>
-                <SelectContent className="bg-zinc-900 border-zinc-700">
+                <SelectContent className="bg-card border-input">
                   {EMOJI_OPTIONS.map(e => (
-                    <SelectItem key={e} value={e} className="text-white text-xl">{e}</SelectItem>
+                    <SelectItem key={e} value={e} className="text-foreground text-xl">{e}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
             <div className="flex-1">
-              <Label className="text-zinc-400 text-xs mb-1 block">Name / Nickname *</Label>
+              <Label className="text-subtle text-xs mb-1 block">Name / Nickname *</Label>
               <Input
                 value={form.name}
                 onChange={e => setForm(f => ({ ...f, name: e.target.value }))}
                 placeholder="Their name or a codename"
                 autoFocus
                 maxLength={80}
-                className="bg-zinc-900 border-zinc-700 text-white h-9"
+                className="bg-card border-input text-foreground h-9"
                 required
               />
             </div>
@@ -112,14 +112,14 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
           {/* Stage + Contact Method */}
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <Label className="text-zinc-400 text-xs mb-1 block">Stage</Label>
+              <Label className="text-subtle text-xs mb-1 block">Stage</Label>
               <Select items={STAGE_SELECT_ITEMS} value={form.stage} onValueChange={v => setForm(f => ({ ...f, stage: v as Stage }))}>
-                <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white h-9 text-sm">
+                <SelectTrigger className="bg-card border-input text-foreground h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-zinc-900 border-zinc-700">
+                <SelectContent className="bg-card border-input">
                   {STAGES.map(s => (
-                    <SelectItem key={s.id} value={s.id} className="text-white">
+                    <SelectItem key={s.id} value={s.id} className="text-foreground">
                       {s.emoji} {s.label}
                     </SelectItem>
                   ))}
@@ -127,14 +127,14 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
               </Select>
             </div>
             <div>
-              <Label className="text-zinc-400 text-xs mb-1 block">How you met</Label>
+              <Label className="text-subtle text-xs mb-1 block">How you met</Label>
               <Select items={CONTACT_METHOD_LABELS} value={form.contact_method} onValueChange={v => setForm(f => ({ ...f, contact_method: v as ContactMethod }))}>
-                <SelectTrigger className="bg-zinc-900 border-zinc-700 text-white h-9 text-sm">
+                <SelectTrigger className="bg-card border-input text-foreground h-9 text-sm">
                   <SelectValue />
                 </SelectTrigger>
-                <SelectContent className="bg-zinc-900 border-zinc-700">
+                <SelectContent className="bg-card border-input">
                   {CONTACT_METHODS.map(m => (
-                    <SelectItem key={m} value={m} className="text-white">{CONTACT_METHOD_LABELS[m]}</SelectItem>
+                    <SelectItem key={m} value={m} className="text-foreground">{CONTACT_METHOD_LABELS[m]}</SelectItem>
                   ))}
                 </SelectContent>
               </Select>
@@ -143,7 +143,7 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
 
           {/* Emotional investment */}
           <div>
-            <Label className="text-zinc-400 text-xs mb-1 block">
+            <Label className="text-subtle text-xs mb-1 block">
               Emotional Investment: {form.emotional_invest}/10
             </Label>
             <input
@@ -158,23 +158,23 @@ export function SituationForm({ open, onClose }: SituationFormProps) {
 
           {/* Vibe */}
           <div>
-            <Label className="text-zinc-400 text-xs mb-1 block">Vibe</Label>
+            <Label className="text-subtle text-xs mb-1 block">Vibe</Label>
             <VibeSelector value={form.vibe} onChange={vibe => setForm(f => ({ ...f, vibe }))} />
           </div>
 
           {/* First contact */}
           <div>
-            <Label className="text-zinc-400 text-xs mb-1 block">First contact date</Label>
+            <Label className="text-subtle text-xs mb-1 block">First contact date</Label>
             <Input
               type="date"
               value={form.first_contact}
               onChange={e => setForm(f => ({ ...f, first_contact: e.target.value }))}
-              className="bg-zinc-900 border-zinc-700 text-white h-9"
+              className="bg-card border-input text-foreground h-9"
             />
           </div>
 
           <div className="flex gap-3 justify-end pt-2">
-            <Button type="button" variant="ghost" className="text-zinc-400" onClick={onClose}>
+            <Button type="button" variant="ghost" className="text-subtle" onClick={onClose}>
               Cancel
             </Button>
             <Button

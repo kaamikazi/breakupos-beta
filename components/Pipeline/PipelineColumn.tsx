@@ -23,13 +23,13 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
       <div className="flex items-center justify-between mb-3 px-1">
         <div className="flex items-center gap-1.5">
           <span className="text-base">{stage.emoji}</span>
-          <span className="text-sm font-semibold text-white">{stage.label}</span>
-          <span className="text-xs text-zinc-500 bg-zinc-800 rounded-full px-1.5 py-0.5">
+          <span className="text-sm font-semibold text-foreground">{stage.label}</span>
+          <span className="text-xs text-muted-foreground bg-muted rounded-full px-1.5 py-0.5">
             {situations.length}
           </span>
         </div>
         {avgCompat !== null && (
-          <span className="text-xs text-zinc-500">avg {avgCompat}</span>
+          <span className="text-xs text-muted-foreground">avg {avgCompat}</span>
         )}
       </div>
 
@@ -37,7 +37,7 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
       <div
         ref={setNodeRef}
         className={`flex-1 min-h-[200px] rounded-lg p-2 transition-colors ${
-          isOver ? 'bg-zinc-800/60 ring-1 ring-pink-500/40' : 'bg-zinc-900/40'
+          isOver ? 'bg-muted/60 ring-1 ring-pink-500/40' : 'bg-card/40'
         }`}
       >
         <SortableContext
@@ -46,7 +46,7 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
         >
           {situations.length === 0 ? (
             <div className="flex items-center justify-center h-full min-h-[120px]">
-              <p className="text-xs text-zinc-600 text-center px-4">{stage.emptyMessage}</p>
+              <p className="text-xs text-faint text-center px-4">{stage.emptyMessage}</p>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
