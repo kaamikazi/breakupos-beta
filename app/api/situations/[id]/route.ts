@@ -4,6 +4,7 @@ import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-
 import { calculateCompatibility } from '@/lib/compatibility'
 import { CONTACT_METHOD_VALUES, FIELD_LIMITS, STAGE_VALUES, VIBE_VALUES } from '@/lib/domain'
 import { jsonError, parseJson } from '@/lib/api'
+import { VaultKeyMissingError, encryptVault, omitVault, readVault } from '@/lib/vault'
 
 const updateSituationSchema = z.object({
   name: z.string().trim().min(1).max(FIELD_LIMITS.name).optional(),
@@ -44,7 +45,12 @@ export async function GET(
     .single()
 
   if (error || !data) return jsonError('Not found', 404)
-  return NextResponse.json(data)
+  const vault = readVault(data.private_vault, user.id)
+  return NextResponse.json({
+    ...data,
+    private_vault: vault.value,
+    ...(vault.unavailable ? { private_vault_unavailable: true } : {}),
+  })
 }
 
 export async function PATCH(
@@ -59,6 +65,19 @@ export async function PATCH(
 
   const parsed = await parseJson(req, updateSituationSchema)
   if (parsed.error) return parsed.error
+
+  // Encrypt the vault before it goes anywhere near the database.
+  const updates = { ...parsed.data }
+  if (updates.private_vault !== undefined) {
+    try {
+      updates.private_vault = encryptVault(updates.private_vault, user.id)
+    } catch (error) {
+      if (error instanceof VaultKeyMissingError) {
+        return jsonError('Private vault encryption is not configured on this server.', 503)
+      }
+      throw error
+    }
+  }
 
   const serviceClient = createServiceClient()
   const { data: current } = await serviceClient
@@ -76,12 +95,12 @@ export async function PATCH(
     .eq('situation_id', id)
     .eq('user_id', user.id)
 
-  const merged = { ...current, ...parsed.data }
+  const merged = { ...current, ...updates }
   const compatibility = calculateCompatibility(merged, interactions ?? [])
 
   const { data, error } = await serviceClient
     .from('situations')
-    .update({ ...parsed.data, compatibility })
+    .update({ ...updates, compatibility })
     .eq('id', id)
     .eq('user_id', user.id)
     .select()
@@ -100,7 +119,7 @@ export async function PATCH(
     })
   }
 
-  return NextResponse.json(data)
+  return NextResponse.json(omitVault(data))
 }
 
 export async function DELETE(

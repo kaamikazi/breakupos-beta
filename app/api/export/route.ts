@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase-server'
 import { jsonError } from '@/lib/api'
+import { readVault } from '@/lib/vault'
 import type { AIAdvice, AppNotification, DatingMatch, DatingMessage, DatingProfileWithPhotos, Interaction, ProfileLike, ProfilePass, RelationshipReport, Situation, UserBlock, UserReport, WeeklySummary } from '@/types'
 
 function escapeCsv(value: unknown): string {
@@ -159,7 +160,15 @@ export async function GET(req: NextRequest) {
   return NextResponse.json(
     {
       exported_at: new Date().toISOString(),
-      situations: sits,
+      // The user's own export includes their decrypted vault.
+      situations: sits.map(situation => {
+        const vault = readVault(situation.private_vault, user.id)
+        return {
+          ...situation,
+          private_vault: vault.value,
+          ...(vault.unavailable ? { private_vault_unavailable: true } : {}),
+        }
+      }),
       interactions: ints,
       ai_advice: advs,
       relationship_reports: (relationshipReports ?? []) as RelationshipReport[],

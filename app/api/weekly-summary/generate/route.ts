@@ -7,6 +7,7 @@ import { anthropic } from '@/lib/anthropic'
 import { fallbackWeeklySummary, summaryRequestSchema, weeklyAiSchema } from '@/lib/weekly-summary'
 import { buildNotification } from '@/lib/notifications'
 import type { Interaction, Situation } from '@/types'
+import { omitVault } from '@/lib/vault'
 
 export async function POST(req: NextRequest) {
   const supabase = await createServerSupabaseClient()
@@ -51,7 +52,7 @@ export async function POST(req: NextRequest) {
           content: JSON.stringify({
             week_start: weekStart,
             week_end: weekEnd,
-            situations: sits,
+            situations: sits.map(omitVault), // the private vault never goes to the AI
             interactions: ints,
           }),
         }],

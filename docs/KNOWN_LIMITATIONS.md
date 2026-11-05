@@ -4,7 +4,8 @@ Breakup OS Dating is private-beta software. These limitations should be understo
 
 ## Security And Privacy
 
-- The local PIN and private vault are convenience controls, not cryptographic security.
+- The local PIN is a convenience control, not cryptographic security.
+- The Private Vault is encrypted at rest with a server-held key, not end-to-end: anyone with both database access and `VAULT_ENCRYPTION_KEY` can read it. Key rotation is not implemented yet.
 - Profile photos use the Supabase `profile-photos` bucket. The current beta assumes a public bucket unless you configure a private/signed URL strategy.
 - Rate limits are in-memory. They reset on server restart and do not coordinate across multiple server instances.
 - Screenshots for message analysis are previewed locally and are not stored by default, but OCR is not fully integrated.

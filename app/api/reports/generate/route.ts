@@ -7,6 +7,7 @@ import { calculateCompatibilityBreakdown } from '@/lib/compatibility'
 import { buildRelationshipReportHtml } from '@/lib/reports'
 import { fallbackReportSummary, reportAiSchema, reportRequestSchema } from '@/lib/report-summary'
 import type { Interaction, Situation } from '@/types'
+import { omitVault } from '@/lib/vault'
 
 export async function POST(req: NextRequest) {
   const supabase = await createServerSupabaseClient()
@@ -53,7 +54,7 @@ export async function POST(req: NextRequest) {
         messages: [{
           role: 'user',
           content: JSON.stringify({
-            situation: sit,
+            situation: omitVault(sit), // the private vault never goes to the AI
             recent_interactions: ints.slice(0, 20),
             compatibility_breakdown: breakdown,
           }),

@@ -32,6 +32,8 @@ interface SituationDetailClientProps {
   advice: AIAdvice[]
   profile: Profile
   initialTab?: string
+  /** unavailable: stored vault can't be decrypted; configured: server has an encryption key. */
+  vault?: { unavailable: boolean; configured: boolean }
 }
 
 const TABS = ['overview', 'interactions', 'recovery', 'advisor', 'settings'] as const
@@ -50,7 +52,9 @@ export function SituationDetailClient({
   advice,
   profile,
   initialTab,
+  vault: vaultInfo = { unavailable: false, configured: true },
 }: SituationDetailClientProps) {
+  const vaultLocked = vaultInfo.unavailable || !vaultInfo.configured
   const router = useRouter()
   const [situation, setSituation] = useState(initialSituation)
   const [interactions, setInteractions] = useState(initialInteractions)
@@ -105,6 +109,10 @@ export function SituationDetailClient({
           body: JSON.stringify({ private_vault: debouncedVault }),
         })
         setVaultStatus(res.ok ? 'saved' : 'error')
+        if (!res.ok) {
+          const payload = await res.json().catch(() => null)
+          if (typeof payload?.error === 'string') toast.error(payload.error)
+        }
       } catch {
         setVaultStatus('error')
       }
@@ -379,13 +387,24 @@ export function SituationDetailClient({
                 <SaveIndicator status={vaultStatus} />
               </div>
               <p className="text-xs text-zinc-500">
-                Pro positioning placeholder: store sensitive context here. TODO: encrypt before production-grade vault use.
+                Encrypted on our servers (AES-256-GCM) before it&apos;s stored, kept out of the pipeline and analytics views, and never sent to AI features. It isn&apos;t end-to-end encrypted: the BreakupOS server decrypts it to show it to you.
               </p>
+              {vaultInfo.unavailable ? (
+                <p role="alert" className="rounded-md border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-200">
+                  This vault can&apos;t be decrypted right now, so editing is locked to protect what&apos;s stored. Please contact support; nothing has been lost.
+                </p>
+              ) : !vaultInfo.configured ? (
+                <p role="alert" className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-100">
+                  The private vault isn&apos;t available yet: encryption hasn&apos;t been configured on this server.
+                </p>
+              ) : null}
               <Textarea
                 value={vault}
                 onChange={e => setVault(e.target.value)}
+                disabled={vaultLocked}
+                maxLength={8000}
                 placeholder="Receipts, boundaries, reminders, or anything you need tucked away."
-                className="bg-zinc-900 border-zinc-700 text-white text-sm min-h-[120px]"
+                className="bg-zinc-900 border-zinc-700 text-white text-sm min-h-[120px] disabled:opacity-50"
               />
             </div>
             <div className="flex gap-3 flex-wrap">

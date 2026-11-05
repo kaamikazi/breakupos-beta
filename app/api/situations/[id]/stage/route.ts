@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-server'
 import { STAGE_VALUES } from '@/lib/domain'
 import { jsonError, parseJson } from '@/lib/api'
+import { omitVault } from '@/lib/vault'
 
 const stageSchema = z.object({
   stage: z.enum(STAGE_VALUES),
@@ -63,5 +64,5 @@ export async function PATCH(
     })
   }
 
-  return NextResponse.json(data)
+  return NextResponse.json(omitVault(data))
 }

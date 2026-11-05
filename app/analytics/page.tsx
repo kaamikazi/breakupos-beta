@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
+import { omitVault } from '@/lib/vault'
 import { PlanGate } from '@/components/shared/PlanGate'
 import { EmotionalROIChart } from '@/components/Analytics/EmotionalROIChart'
 import { StageDistribution } from '@/components/Analytics/StageDistribution'
@@ -13,17 +14,17 @@ import type { Situation, Interaction, Profile } from '@/types'
 
 export default async function AnalyticsPage() {
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 
   const [{ data: situations }, { data: interactions }, { data: profile }] = await Promise.all([
     supabase.from('situations').select('*').eq('user_id', user.id),
     supabase.from('interactions').select('*').eq('user_id', user.id),
-    supabase.from('profiles').select('*').eq('id', user.id).single(),
+    getCurrentProfile().then(data => ({ data })),
   ])
 
-  const sits = (situations ?? []) as Situation[]
+  const sits = ((situations ?? []) as Situation[]).map(omitVault)
   const ints = (interactions ?? []) as Interaction[]
   const prof = (profile ?? null) as unknown as Profile
 

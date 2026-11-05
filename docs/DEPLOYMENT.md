@@ -21,6 +21,7 @@ Use `.env.example` as the source template for local setup.
 | `BETA_ACCESS_CODE` | Beta | Private beta invite code checked server-side |
 | `NEXT_PUBLIC_BETA_FEEDBACK_URL` | Beta | Optional public feedback form URL shown in the app nav |
 | `ADMIN_EMAILS` | Safety | Comma-separated admin emails allowed to access `/admin/reports` |
+| `VAULT_ENCRYPTION_KEY` | Yes | 32-byte key (`openssl rand -base64 32`) that encrypts the per-situation Private Vault at rest. Keep it secret and backed up: losing it makes stored vaults unreadable |
 
 ## Supabase Setup
 
@@ -150,7 +151,7 @@ Use `docs/BETA_CHECKLIST.md` for the full private beta checklist. Minimum smoke 
 ## Known Limitations
 
 - Rate limiting is in-memory and should move to Redis/Vercel KV for multi-instance production.
-- Local PIN and private vault are not encrypted.
+- The local PIN is not encrypted. The Private Vault is encrypted at rest (server-side, not end-to-end); after deploying with `VAULT_ENCRYPTION_KEY`, run `node --env-file=.env.local scripts/encrypt-vaults.mjs --apply` once to encrypt older vaults.
 - Screenshot OCR is not integrated yet; screenshots are not uploaded or stored.
 - Relationship reports use printable HTML with browser Save as PDF.
 - Weekly summaries are manual; cron scheduling is not implemented yet.

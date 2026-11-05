@@ -138,6 +138,7 @@ Open `http://localhost:3000`.
 | `BETA_ACCESS_ENABLED` | Beta | Enables private beta invite-code gate |
 | `BETA_ACCESS_CODE` | Beta | Server-side private beta access code |
 | `NEXT_PUBLIC_BETA_FEEDBACK_URL` | Beta | Optional public feedback form URL shown in the app nav |
+| `VAULT_ENCRYPTION_KEY` | Yes | 32-byte key (`openssl rand -base64 32`) that encrypts the per-situation Private Vault at rest. Keep it secret and backed up: losing it makes stored vaults unreadable |
 
 ## Database Setup
 
@@ -232,13 +233,13 @@ npm.cmd run build
 - Profile photos upload to the Supabase `profile-photos` bucket. The beta uses public URLs for simple discovery rendering; storage paths are not exposed in public discovery/chat payloads.
 - `/admin/reports` is gated by `ADMIN_EMAILS` and supports basic report status review.
 - Destructive delete-all requires an explicit confirmation payload.
-- Local PIN and private vault are convenience controls, not encryption. Treat real encrypted vault support as future work.
+- The Private Vault is encrypted at rest with AES-256-GCM using `VAULT_ENCRYPTION_KEY` (bound to the owner's user id). It is decrypted only on the server for its owner, is not sent to the pipeline/analytics/recovery views or API list/mutation responses, and is never included in AI prompts. It is not end-to-end encrypted. Encrypt vaults saved before this change with `node --env-file=.env.local scripts/encrypt-vaults.mjs --apply` (dry run without `--apply`).
+- The local PIN is a convenience control, not encryption.
 - Private beta testers should avoid entering legal names, addresses, phone numbers, financial details, explicit content, details involving minors, crisis content, or anything that should not be used in early beta debugging.
 - See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the current safety and production limitations.
 
 ## Roadmap
 
-- Server-backed encrypted private vault
 - OCR upload flow for screenshots
 - Weekly AI summary job
 - PDF relationship report generation

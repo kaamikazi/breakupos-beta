@@ -5,6 +5,7 @@ import { checkSituationsQuota, ensureProfileForUser } from '@/lib/quota'
 import { calculateCompatibility } from '@/lib/compatibility'
 import { CONTACT_METHOD_VALUES, FIELD_LIMITS, STAGE_VALUES, VIBE_VALUES } from '@/lib/domain'
 import { jsonError, parseJson } from '@/lib/api'
+import { VaultKeyMissingError, encryptVault, omitVault } from '@/lib/vault'
 
 const createSituationSchema = z.object({
   name: z.string().trim().min(1).max(FIELD_LIMITS.name),
@@ -36,7 +37,7 @@ export async function GET() {
     .order('updated_at', { ascending: false })
 
   if (error) return jsonError(error.message, 500)
-  return NextResponse.json(data)
+  return NextResponse.json((data ?? []).map(omitVault))
 }
 
 export async function POST(req: NextRequest) {
@@ -55,6 +56,16 @@ export async function POST(req: NextRequest) {
   const parsed = await parseJson(req, createSituationSchema)
   if (parsed.error) return parsed.error
 
+  let privateVault: string
+  try {
+    privateVault = encryptVault(parsed.data.private_vault, user.id)
+  } catch (error) {
+    if (error instanceof VaultKeyMissingError) {
+      return jsonError('Private vault encryption is not configured on this server.', 503)
+    }
+    throw error
+  }
+
   const compatibility = calculateCompatibility(
     { red_flags: [], green_flags: [], emotional_invest: parsed.data.emotional_invest, stage: parsed.data.stage },
     []
@@ -65,6 +76,7 @@ export async function POST(req: NextRequest) {
     .from('situations')
     .insert({
       ...parsed.data,
+      private_vault: privateVault,
       user_id: user.id,
       compatibility,
     })
@@ -72,5 +84,5 @@ export async function POST(req: NextRequest) {
     .single()
 
   if (error) return jsonError(error.message, 500)
-  return NextResponse.json(data, { status: 201 })
+  return NextResponse.json(omitVault(data), { status: 201 })
 }

@@ -1,13 +1,14 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { differenceInDays, parseISO } from 'date-fns'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentUser } from '@/lib/supabase-server'
+import { omitVault } from '@/lib/vault'
 import { Button } from '@/components/ui/button'
 import type { Situation } from '@/types'
 
 export default async function RecoveryPage() {
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 
@@ -18,7 +19,7 @@ export default async function RecoveryPage() {
     .or('is_breakup_mode.eq.true,stage.eq.no_contact')
     .order('updated_at', { ascending: false })
 
-  const situations = (data ?? []) as Situation[]
+  const situations = ((data ?? []) as Situation[]).map(omitVault)
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">

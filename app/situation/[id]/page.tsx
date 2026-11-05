@@ -1,5 +1,6 @@
 import { notFound, redirect } from 'next/navigation'
-import { createServerSupabaseClient } from '@/lib/supabase-server'
+import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
+import { isVaultConfigured, readVault } from '@/lib/vault'
 import { SituationDetailClient } from './SituationDetailClient'
 import type { Situation, Interaction, AIAdvice, Profile } from '@/types'
 
@@ -12,7 +13,7 @@ export default async function SituationPage({
 }) {
   const [{ id }, { tab }] = await Promise.all([params, searchParams])
   const supabase = await createServerSupabaseClient()
-  const { data: { user } } = await supabase.auth.getUser()
+  const user = await getCurrentUser()
 
   if (!user) redirect('/auth')
 
@@ -25,14 +26,18 @@ export default async function SituationPage({
     supabase.from('situations').select('*').eq('id', id).eq('user_id', user.id).single(),
     supabase.from('interactions').select('*').eq('situation_id', id).eq('user_id', user.id).order('date', { ascending: false }),
     supabase.from('ai_advice').select('*').eq('situation_id', id).eq('user_id', user.id).order('created_at', { ascending: false }),
-    supabase.from('profiles').select('*').eq('id', user.id).single(),
+    getCurrentProfile().then(data => ({ data })),
   ])
 
   if (!situation) notFound()
 
+  // Decrypt on the server; the browser only ever sees this user's plaintext.
+  const vault = readVault(situation.private_vault, user.id)
+
   return (
     <SituationDetailClient
-      situation={situation as Situation}
+      situation={{ ...(situation as Situation), private_vault: vault.value }}
+      vault={{ unavailable: vault.unavailable, configured: isVaultConfigured() }}
       interactions={(interactions ?? []) as Interaction[]}
       advice={(advice ?? []) as AIAdvice[]}
       profile={(profile ?? null) as unknown as Profile}
