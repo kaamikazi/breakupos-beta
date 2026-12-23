@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { SituationForm } from '@/components/Situation/SituationForm'
+import { LazySituationForm, preloadSituationForm } from '@/components/Situation/LazySituationForm'
 import { InlineAlert } from '@/components/shared/InlineAlert'
 
 export function OnboardingGuide() {
@@ -20,7 +20,11 @@ export function OnboardingGuide() {
             A situation is any connection you want to understand: a talking stage, date, ex, ghost, or no-contact recovery case. Start lightweight; you can add flags, notes, and interactions later.
           </p>
         </div>
-        <Button onClick={() => setOpen(true)} className="bg-pink-500 text-white hover:bg-pink-600">
+        <Button
+          onClick={() => setOpen(true)}
+          onPointerEnter={preloadSituationForm}
+          onFocus={preloadSituationForm}
+          className="bg-pink-500 text-white hover:bg-pink-600">
           Create first situation
         </Button>
       </div>
@@ -35,7 +39,7 @@ export function OnboardingGuide() {
           BreakupOS is not therapy or crisis support. Use trusted help for danger, abuse, or self-harm risk.
         </InlineAlert>
       </div>
-      <SituationForm open={open} onClose={() => setOpen(false)} />
+      <LazySituationForm open={open} onClose={() => setOpen(false)} />
     </section>
   )
 }

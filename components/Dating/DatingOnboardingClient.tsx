@@ -1,12 +1,13 @@
 'use client'
 
-import { FormEvent, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
-import { DATING_LABELS, GENDER_VALUES, INTERESTED_IN_VALUES, PROFILE_PHOTO_MAX_COUNT, RELATIONSHIP_GOAL_VALUES, datingProfileSchema, getOppositeDatingGender, splitInterests, validateProfilePhotoFile } from '@/lib/dating'
+import { DATING_LABELS, GENDER_VALUES, INTERESTED_IN_VALUES, PROFILE_PHOTO_MAX_COUNT, RELATIONSHIP_GOAL_VALUES, getOppositeDatingGender, splitInterests, validateProfilePhotoFile } from '@/lib/dating-shared'
+import { loadDatingSchemas } from '@/lib/load-dating-schemas'
 
 const steps = ['Basics', 'Goals', 'Interests', 'Photos', 'Safety']
 
@@ -25,6 +26,10 @@ export function DatingOnboardingClient() {
   const [acceptedSafety, setAcceptedSafety] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // Fetch the validation schemas in the background once the form is interactive,
+  // so submitting never waits on them.
+  useEffect(() => { void loadDatingSchemas() }, [])
   const progress = useMemo(() => Math.round((step / steps.length) * 100), [step])
   const updateGender = (value: string) => {
     setGender(value)
@@ -79,6 +84,7 @@ export function DatingOnboardingClient() {
       onboarding_completed: true,
       photo_urls: [],
     }
+    const { datingProfileSchema } = await loadDatingSchemas()
     const parsed = datingProfileSchema.safeParse(payload)
     if (!parsed.success) {
       setError('Please complete all required fields. Age must be 18 or older.')

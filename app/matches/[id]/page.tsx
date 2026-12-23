@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
+import { after } from 'next/server'
 import { Shield } from 'lucide-react'
 import { createServiceClient, getCurrentUser } from '@/lib/supabase-server'
 import { Badge } from '@/components/ui/badge'
@@ -43,13 +44,18 @@ export default async function MatchChatPage({ params }: MatchChatPageProps) {
 
   if (!profile) notFound()
 
-  await serviceClient
-    .from('dating_messages')
-    .update({ read_at: new Date().toISOString() })
-    .eq('match_id', id)
-    .neq('sender_id', user.id)
-    .is('read_at', null)
-    .is('deleted_at', null)
+  // Marking messages read doesn't change what this page shows (they were fetched
+  // above), so run it after the response instead of making the reader wait for it.
+  const readerId = user.id
+  after(async () => {
+    await serviceClient
+      .from('dating_messages')
+      .update({ read_at: new Date().toISOString() })
+      .eq('match_id', id)
+      .neq('sender_id', readerId)
+      .is('read_at', null)
+      .is('deleted_at', null)
+  })
 
   const otherProfile = { ...profile, photos: (photos ?? []).map(photo => ({ ...photo, storage_path: null })) } as DatingProfileWithPhotos
   const primaryPhoto = otherProfile.photos[0]?.photo_url

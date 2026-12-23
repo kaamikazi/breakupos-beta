@@ -2,12 +2,7 @@ import { redirect } from 'next/navigation'
 import { createServerSupabaseClient, getCurrentProfile, getCurrentUser } from '@/lib/supabase-server'
 import { omitVault } from '@/lib/vault'
 import { PlanGate } from '@/components/shared/PlanGate'
-import { EmotionalROIChart } from '@/components/Analytics/EmotionalROIChart'
-import { StageDistribution } from '@/components/Analytics/StageDistribution'
-import { VibeMeter } from '@/components/Analytics/VibeMeter'
-import { RedFlagLeaderboard } from '@/components/Analytics/RedFlagLeaderboard'
-import { InteractionFrequencyChart } from './InteractionFrequencyChart'
-import { AdvancedInsights } from '@/components/Analytics/AdvancedInsights'
+import { AnalyticsCharts } from './LazyCharts'
 import { ExportButton } from './ExportButton'
 import { EmptyState } from '@/components/shared/EmptyState'
 import type { Situation, Interaction, Profile } from '@/types'
@@ -72,16 +67,7 @@ export default async function AnalyticsPage() {
       </div>
 
       <PlanGate isPro={prof.plan === 'pro'} feature="Full Analytics Dashboard">
-        <div className="space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <StageDistribution situations={sits} />
-            <VibeMeter situations={sits} />
-          </div>
-          <EmotionalROIChart situations={activeSits} />
-          <InteractionFrequencyChart interactions={ints} />
-          <RedFlagLeaderboard situations={sits} />
-          <AdvancedInsights situations={sits} interactions={ints} />
-        </div>
+        <AnalyticsCharts situations={sits} activeSituations={activeSits} interactions={ints} />
       </PlanGate>
     </div>
   )

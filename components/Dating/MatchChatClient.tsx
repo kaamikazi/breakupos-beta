@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
 import { createClient } from '@/lib/supabase'
-import { CHAT_MESSAGE_MAX_LENGTH, REPLY_HELPER_TONES, getDeletedMessageDisplay, type ReplyHelperTone } from '@/lib/dating-chat'
+import { CHAT_MESSAGE_MAX_LENGTH, REPLY_HELPER_TONES, getDeletedMessageDisplay, type ReplyHelperTone } from '@/lib/dating-chat-shared'
 import type { DatingMessage, DatingProfileWithPhotos } from '@/types'
 
 interface MatchChatClientProps {

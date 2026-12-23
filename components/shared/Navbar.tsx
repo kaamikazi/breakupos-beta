@@ -7,7 +7,6 @@ import { Bell, ChevronDown, Eye, EyeOff, LogOut, Menu, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { ThemeSegmented, ThemeToggle } from '@/components/shared/ThemeToggle'
-import { createClient } from '@/lib/supabase'
 import type { Profile } from '@/types'
 
 interface NavbarProps {
@@ -143,6 +142,9 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
 
   const handleSignOut = async () => {
     setSigningOut(true)
+    // Loaded on demand: the Supabase browser client is ~60 kB gzipped and sign-out is
+    // the only thing the navbar needs it for, so it shouldn't ship with every page.
+    const { createClient } = await import('@/lib/supabase')
     await createClient().auth.signOut()
     router.push('/')
     router.refresh()

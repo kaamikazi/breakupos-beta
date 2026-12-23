@@ -2,6 +2,7 @@
 
 import { useMemo } from 'react'
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
+import { ChartViewport } from '@/components/Analytics/ChartViewport'
 import { format, parseISO } from 'date-fns'
 import type { Interaction, Situation } from '@/types'
 
@@ -61,58 +62,66 @@ export function AdvancedInsights({ situations, interactions }: AdvancedInsightsP
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="bg-card border border-border rounded-xl p-5">
           <h3 className="text-sm font-semibold text-foreground mb-4">Emotional Investment Over Time</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <LineChart data={data.investmentOverTime}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="date" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <YAxis domain={[0, 10]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
-            labelStyle={{ color: 'var(--popover-foreground)' }} />
-              <Line type="monotone" dataKey="investment" stroke="#ff4d6d" strokeWidth={2} dot={false} />
-            </LineChart>
-          </ResponsiveContainer>
+          <ChartViewport height={220}>
+            <ResponsiveContainer width="100%" height={220}>
+              <LineChart data={data.investmentOverTime}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+                <XAxis dataKey="date" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <YAxis domain={[0, 10]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+              labelStyle={{ color: 'var(--popover-foreground)' }} />
+                <Line type="monotone" dataKey="investment" stroke="#ff4d6d" strokeWidth={2} dot={false} />
+              </LineChart>
+            </ResponsiveContainer>
+          </ChartViewport>
         </div>
 
         <div className="bg-card border border-border rounded-xl p-5">
           <h3 className="text-sm font-semibold text-foreground mb-4">Red Flags By Person</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
-            labelStyle={{ color: 'var(--popover-foreground)' }} />
-              <Bar dataKey="redFlags" fill="#ef4444" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <ChartViewport height={220}>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={data.bySituation}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+              labelStyle={{ color: 'var(--popover-foreground)' }} />
+                <Bar dataKey="redFlags" fill="#ef4444" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartViewport>
         </div>
 
         <div className="bg-card border border-border rounded-xl p-5">
           <h3 className="text-sm font-semibold text-foreground mb-4">Ghosting Frequency</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
-            labelStyle={{ color: 'var(--popover-foreground)' }} />
-              <Bar dataKey="ghosting" fill="#94a3b8" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <ChartViewport height={220}>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={data.bySituation}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <YAxis allowDecimals={false} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+              labelStyle={{ color: 'var(--popover-foreground)' }} />
+                <Bar dataKey="ghosting" fill="#94a3b8" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartViewport>
         </div>
 
         <div className="bg-card border border-border rounded-xl p-5">
           <h3 className="text-sm font-semibold text-foreground mb-4">Interaction Consistency</h3>
-          <ResponsiveContainer width="100%" height={220}>
-            <BarChart data={data.bySituation}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
-              <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <YAxis domain={[0, 100]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
-              <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
-            labelStyle={{ color: 'var(--popover-foreground)' }} />
-              <Bar dataKey="consistency" fill="#14b8a6" radius={[3, 3, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <ChartViewport height={220}>
+            <ResponsiveContainer width="100%" height={220}>
+              <BarChart data={data.bySituation}>
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <YAxis domain={[0, 100]} tick={{ fill: 'var(--muted-foreground)', fontSize: 10 }} />
+                <Tooltip contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+              labelStyle={{ color: 'var(--popover-foreground)' }} />
+                <Bar dataKey="consistency" fill="#14b8a6" radius={[3, 3, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          </ChartViewport>
         </div>
       </div>
 

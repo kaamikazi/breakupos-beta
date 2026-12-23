@@ -8,8 +8,8 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { EmptyState } from '@/components/shared/EmptyState'
-import { DATING_LABELS, REPORT_REASON_VALUES } from '@/lib/dating'
-import { getVerificationBadge } from '@/lib/dating-beta'
+import { DATING_LABELS, REPORT_REASON_VALUES } from '@/lib/dating-shared'
+import { getVerificationBadge } from '@/lib/dating-shared'
 import type { DatingProfileWithPhotos, ReportReason } from '@/types'
 
 type LikeLimit = { limit: number | null; remaining: number | null; canLike: boolean }

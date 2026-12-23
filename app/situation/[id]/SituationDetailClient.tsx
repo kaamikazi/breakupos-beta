@@ -13,18 +13,30 @@ import { CompatibilityRing } from '@/components/shared/CompatibilityRing'
 import { StageBadge } from '@/components/shared/StageBadge'
 import { HeartMeter } from '@/components/shared/HeartMeter'
 import { FlagManager } from '@/components/Situation/FlagManager'
-import { InteractionLog } from '@/components/Situation/InteractionLog'
 import { VibeSelector } from '@/components/Situation/VibeSelector'
-import { AdvisorChat } from '@/components/Advisor/AdvisorChat'
 import { CompatibilityBreakdown } from '@/components/Situation/CompatibilityBreakdown'
-import { NoContactPanel } from '@/components/Recovery/NoContactPanel'
-import { SituationTimeline } from '@/components/Situation/SituationTimeline'
 import { GenerateReportButton } from '@/components/Reports/GenerateReportButton'
 import { STAGES, STAGE_SELECT_ITEMS, VIBE_COLORS } from '@/types'
 import type { Situation, Interaction, AIAdvice, Profile, Stage, Vibe } from '@/types'
 import { toast } from 'sonner'
 import { useDebounceValue } from 'usehooks-ts'
 import { useEffect, useRef } from 'react'
+import dynamic from 'next/dynamic'
+
+// Only the active tab's panel is mounted, so the other tabs' code is split out of the
+// page bundle. It still server-renders when a tab is opened from the URL, and every
+// tab is prefetched once the page is idle so switching tabs never waits on the network.
+const InteractionLog = dynamic(() => import('@/components/Situation/InteractionLog').then(m => m.InteractionLog))
+const SituationTimeline = dynamic(() => import('@/components/Situation/SituationTimeline').then(m => m.SituationTimeline))
+const NoContactPanel = dynamic(() => import('@/components/Recovery/NoContactPanel').then(m => m.NoContactPanel))
+const AdvisorChat = dynamic(() => import('@/components/Advisor/AdvisorChat').then(m => m.AdvisorChat))
+
+function prefetchTabPanels() {
+  void import('@/components/Situation/InteractionLog')
+  void import('@/components/Situation/SituationTimeline')
+  void import('@/components/Recovery/NoContactPanel')
+  void import('@/components/Advisor/AdvisorChat')
+}
 
 interface SituationDetailClientProps {
   situation: Situation
@@ -56,6 +68,16 @@ export function SituationDetailClient({
 }: SituationDetailClientProps) {
   const vaultLocked = vaultInfo.unavailable || !vaultInfo.configured
   const router = useRouter()
+
+  useEffect(() => {
+    // Warm the other tabs' code after the page has settled.
+    if (typeof window.requestIdleCallback === 'function') {
+      const handle = window.requestIdleCallback(prefetchTabPanels, { timeout: 2000 })
+      return () => window.cancelIdleCallback(handle)
+    }
+    const timer = window.setTimeout(prefetchTabPanels, 1000)
+    return () => window.clearTimeout(timer)
+  }, [])
   const [situation, setSituation] = useState(initialSituation)
   const [interactions, setInteractions] = useState(initialInteractions)
   const [notesStatus, setNotesStatus] = useState<SaveStatus>('idle')

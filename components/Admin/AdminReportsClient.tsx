@@ -3,8 +3,8 @@
 import { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { DATING_LABELS, REPORT_REASON_VALUES, REPORT_STATUS_VALUES } from '@/lib/dating'
-import { filterAdminReports } from '@/lib/dating-beta'
+import { DATING_LABELS, REPORT_REASON_VALUES, REPORT_STATUS_VALUES } from '@/lib/dating-shared'
+import { filterAdminReports } from '@/lib/dating-shared'
 import type { ReportStatus } from '@/types'
 
 export type AdminReport = {

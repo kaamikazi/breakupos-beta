@@ -1,6 +1,7 @@
 'use client'
 
 import { PieChart, Pie, Cell, Tooltip, Legend, ResponsiveContainer } from 'recharts'
+import { ChartViewport } from '@/components/Analytics/ChartViewport'
 import { VIBE_COLORS } from '@/types'
 import type { Situation, Vibe } from '@/types'
 
@@ -35,30 +36,32 @@ export function VibeMeter({ situations }: VibeMeterProps) {
   return (
     <div className="bg-card border border-border rounded-xl p-5">
       <h3 className="text-sm font-semibold text-foreground mb-4">Vibe Breakdown</h3>
-      <ResponsiveContainer width="100%" height={260}>
-        <PieChart>
-          <Pie
-            data={data}
-            cx="50%"
-            cy="50%"
-            innerRadius={60}
-            outerRadius={90}
-            paddingAngle={3}
-            dataKey="value"
-          >
-            {data.map((entry, i) => (
-              <Cell key={i} fill={entry.color} />
-            ))}
-          </Pie>
-          <Tooltip
-            contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
-            labelStyle={{ color: 'var(--popover-foreground)' }}
-          />
-          <Legend
-            formatter={(value) => <span style={{ color: 'var(--subtle)', fontSize: 12 }}>{value}</span>}
-          />
-        </PieChart>
-      </ResponsiveContainer>
+      <ChartViewport height={260}>
+        <ResponsiveContainer width="100%" height={260}>
+          <PieChart>
+            <Pie
+              data={data}
+              cx="50%"
+              cy="50%"
+              innerRadius={60}
+              outerRadius={90}
+              paddingAngle={3}
+              dataKey="value"
+            >
+              {data.map((entry, i) => (
+                <Cell key={i} fill={entry.color} />
+              ))}
+            </Pie>
+            <Tooltip
+              contentStyle={{ backgroundColor: 'var(--popover)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--popover-foreground)' }}
+              labelStyle={{ color: 'var(--popover-foreground)' }}
+            />
+            <Legend
+              formatter={(value) => <span style={{ color: 'var(--subtle)', fontSize: 12 }}>{value}</span>}
+            />
+          </PieChart>
+        </ResponsiveContainer>
+      </ChartViewport>
     </div>
   )
 }

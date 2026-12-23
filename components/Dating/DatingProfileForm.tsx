@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
@@ -18,13 +18,13 @@ import {
   RELATIONSHIP_GOAL_VALUES,
   VISIBILITY_VALUES,
   calculateProfileQuality,
-  datingProfileSchema,
   getOppositeDatingGender,
   splitInterests,
   splitPhotoUrls,
   validateProfilePhotoFile,
-} from '@/lib/dating'
-import { getVerificationBadge } from '@/lib/dating-beta'
+} from '@/lib/dating-shared'
+import { getVerificationBadge } from '@/lib/dating-shared'
+import { loadDatingSchemas } from '@/lib/load-dating-schemas'
 import type { DatingProfileWithPhotos, ProfilePhoto } from '@/types'
 
 interface DatingProfileFormProps {
@@ -53,6 +53,10 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
   const [photoUrls, setPhotoUrls] = useState((initialProfile?.photos ?? []).filter(photo => photo.source === 'url').map(photo => photo.photo_url).join('\n'))
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+
+  // Fetch the validation schemas in the background once the form is interactive,
+  // so submitting never waits on them.
+  useEffect(() => { void loadDatingSchemas() }, [])
   const [uploading, setUploading] = useState(false)
   const [verificationStatus, setVerificationStatus] = useState(initialProfile?.verification_status ?? 'unverified')
 
@@ -87,6 +91,7 @@ export function DatingProfileForm({ initialProfile }: DatingProfileFormProps) {
       photo_urls: splitPhotoUrls(photoUrls),
     }
 
+    const { datingProfileSchema } = await loadDatingSchemas()
     const validated = datingProfileSchema.safeParse(payload)
     if (!validated.success) {
       setSaving(false)

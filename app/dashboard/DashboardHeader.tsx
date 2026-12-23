@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { SituationForm } from '@/components/Situation/SituationForm'
+import { LazySituationForm, preloadSituationForm } from '@/components/Situation/LazySituationForm'
 import type { Profile } from '@/types'
 
 interface DashboardHeaderProps {
@@ -26,13 +26,15 @@ export function DashboardHeader({ profile, situationCount }: DashboardHeaderProp
       </div>
       <Button
         onClick={() => setShowForm(true)}
+        onPointerEnter={preloadSituationForm}
+        onFocus={preloadSituationForm}
         disabled={atLimit}
         className="bg-pink-500 hover:bg-pink-600 text-white"
         title={atLimit ? 'Upgrade to Pro for unlimited situations' : undefined}
       >
         + New Situation
       </Button>
-      <SituationForm open={showForm} onClose={() => setShowForm(false)} />
+      <LazySituationForm open={showForm} onClose={() => setShowForm(false)} />
     </div>
   )
 }
