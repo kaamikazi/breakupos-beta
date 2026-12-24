@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS situations (
   no_contact_started DATE,
   no_contact_reasons TEXT[] DEFAULT '{}',
   recovery_milestones TEXT[] DEFAULT '{}',
+  best_no_contact_streak INT DEFAULT 0,
   memory_summary   TEXT,
   private_vault    TEXT DEFAULT '',
   match_id         UUID,
@@ -209,6 +210,18 @@ CREATE TABLE IF NOT EXISTS notifications (
   created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+-- PUSH SUBSCRIPTIONS TABLE (opt-in recovery reminders, one row per browser)
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id           UUID PRIMARY KEY DEFAULT uuid_generate_v4(),
+  user_id      UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  endpoint     TEXT NOT NULL UNIQUE,
+  p256dh       TEXT NOT NULL,
+  auth         TEXT NOT NULL,
+  discreet     BOOLEAN NOT NULL DEFAULT TRUE,
+  last_sent_on DATE,
+  created_at   TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- AUTO-UPDATE updated_at on situations
 CREATE OR REPLACE FUNCTION update_updated_at_column()
 RETURNS TRIGGER AS $$
@@ -300,6 +313,8 @@ ALTER TABLE user_blocks ENABLE ROW LEVEL SECURITY;
 ALTER TABLE user_reports ENABLE ROW LEVEL SECURITY;
 ALTER TABLE dating_messages ENABLE ROW LEVEL SECURITY;
 ALTER TABLE notifications ENABLE ROW LEVEL SECURITY;
+-- No policies on push_subscriptions: only the server (service role) touches the keys.
+ALTER TABLE push_subscriptions ENABLE ROW LEVEL SECURITY;
 
 -- Profiles: users can only see/edit their own
 DROP POLICY IF EXISTS "Users can view own profile" ON profiles;
@@ -445,12 +460,15 @@ CREATE INDEX IF NOT EXISTS idx_dating_messages_match_created ON dating_messages(
 CREATE INDEX IF NOT EXISTS idx_dating_messages_sender_created ON dating_messages(sender_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_created ON notifications(user_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_notifications_user_read ON notifications(user_id, read_at);
+CREATE INDEX IF NOT EXISTS idx_push_subscriptions_user ON push_subscriptions(user_id);
+CREATE INDEX IF NOT EXISTS idx_situations_no_contact_started ON situations(no_contact_started) WHERE stage = 'no_contact';
 
 -- Upgrade migration helpers for existing BreakupOS databases.
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS is_breakup_mode BOOLEAN DEFAULT FALSE;
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS no_contact_started DATE;
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS no_contact_reasons TEXT[] DEFAULT '{}';
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS recovery_milestones TEXT[] DEFAULT '{}';
+ALTER TABLE situations ADD COLUMN IF NOT EXISTS best_no_contact_streak INT DEFAULT 0;
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS memory_summary TEXT;
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS private_vault TEXT DEFAULT '';
 ALTER TABLE situations ADD COLUMN IF NOT EXISTS match_id UUID;

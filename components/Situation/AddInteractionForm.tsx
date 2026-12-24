@@ -5,21 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { toast } from 'sonner'
+import { INTERACTION_ICONS } from '@/lib/interaction-meta'
 import type { InteractionType, Sentiment, Interaction } from '@/types'
-
-const INTERACTION_ICONS: Record<InteractionType, string> = {
-  message: '💬',
-  date: '📅',
-  call: '📞',
-  ghost: '👻',
-  breadcrumb: '🍞',
-  left_on_read: '👁️',
-  relapse: '↩',
-  boundary: '🧱',
-  conflict: '⚠️',
-  repair: '🧩',
-  stage_change: '➡',
-}
 
 const INTERACTION_LABELS = Object.fromEntries(
   (Object.entries(INTERACTION_ICONS) as [InteractionType, string][]).map(([type, icon]) => [type, `${icon} ${type.replace(/_/g, ' ')}`])

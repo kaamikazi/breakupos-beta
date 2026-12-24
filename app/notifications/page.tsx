@@ -21,7 +21,7 @@ export default async function NotificationsPage() {
       <div className="mb-6">
         <p className="mb-2 text-sm font-medium uppercase tracking-wide text-pink-700 dark:text-pink-300">In-app only</p>
         <h1 className="text-3xl font-bold text-foreground sm:text-4xl">Notifications</h1>
-        <p className="mt-2 text-sm text-subtle">No email or push yet. This is the private beta notification foundation.</p>
+        <p className="mt-2 text-sm text-subtle">Matches, messages, reports and weekly summaries show up here. Milestone reminders live on the Recovery page.</p>
       </div>
       <NotificationsClient initialNotifications={(data ?? []) as AppNotification[]} />
     </div>

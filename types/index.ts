@@ -81,6 +81,7 @@ export interface Situation {
   no_contact_started?: string | null
   no_contact_reasons?: string[]
   recovery_milestones?: string[]
+  best_no_contact_streak?: number | null
   memory_summary?: string | null
   private_vault?: string
   match_id?: string | null

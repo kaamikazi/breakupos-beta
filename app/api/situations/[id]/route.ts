@@ -4,6 +4,7 @@ import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-
 import { calculateCompatibility } from '@/lib/compatibility'
 import { CONTACT_METHOD_VALUES, FIELD_LIMITS, STAGE_VALUES, VIBE_VALUES } from '@/lib/domain'
 import { jsonError, parseJson } from '@/lib/api'
+import { bestStreakBeforeRestart, updateSituationKeepingBest } from '@/lib/situation-updates'
 import { VaultKeyMissingError, encryptVault, omitVault, readVault } from '@/lib/vault'
 
 const updateSituationSchema = z.object({
@@ -98,15 +99,25 @@ export async function PATCH(
   const merged = { ...current, ...updates }
   const compatibility = calculateCompatibility(merged, interactions ?? [])
 
-  const { data, error } = await serviceClient
-    .from('situations')
-    .update({ ...updates, compatibility })
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .select()
-    .single()
+  const values = { ...updates, compatibility }
+  const changesStreak = updates.no_contact_started !== undefined
+    && updates.no_contact_started !== current.no_contact_started
+  const { data, error } = changesStreak
+    ? await updateSituationKeepingBest(
+        serviceClient,
+        { situationId: id, userId: user.id },
+        values,
+        bestStreakBeforeRestart(current)
+      )
+    : await serviceClient
+        .from('situations')
+        .update(values)
+        .eq('id', id)
+        .eq('user_id', user.id)
+        .select()
+        .single()
 
-  if (error) return jsonError(error.message, 500)
+  if (error || !data) return jsonError(error?.message ?? 'Not found', error ? 500 : 404)
 
   if (parsed.data.stage && parsed.data.stage !== current.stage) {
     await serviceClient.from('interactions').insert({

@@ -57,7 +57,11 @@ export async function POST(req: NextRequest) {
     })
     .eq('id', parsed.data.situation_id)
 
-  return NextResponse.json(interaction, { status: 201 })
+  // The board shows both of these on the card, so send back what they became.
+  return NextResponse.json(
+    { ...interaction, situation: { last_interaction: parsed.data.date, compatibility } },
+    { status: 201 }
+  )
 }
 
 export async function GET(req: NextRequest) {

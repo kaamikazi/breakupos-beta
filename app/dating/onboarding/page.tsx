@@ -8,11 +8,10 @@ export default async function DatingOnboardingPage() {
 
   if (!user) redirect('/auth')
 
-  const { data: profile } = await supabase
-    .from('dating_profiles')
-    .select('onboarding_completed')
-    .eq('user_id', user.id)
-    .maybeSingle()
+  const [{ data: profile }, { count: photoCount }] = await Promise.all([
+    supabase.from('dating_profiles').select('onboarding_completed').eq('user_id', user.id).maybeSingle(),
+    supabase.from('profile_photos').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+  ])
 
   if (profile?.onboarding_completed) redirect('/dating/profile')
 
@@ -25,7 +24,7 @@ export default async function DatingOnboardingPage() {
           Five quick steps to set expectations, add a photo, and open discovery without oversharing.
         </p>
       </div>
-      <DatingOnboardingClient />
+      <DatingOnboardingClient userId={user.id} initialPhotoCount={photoCount ?? 0} />
     </div>
   )
 }

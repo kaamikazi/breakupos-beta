@@ -3,6 +3,7 @@ import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-
 import { jsonError, parseJson } from '@/lib/api'
 import { deleteAllSchema } from '@/lib/privacy'
 import { PROFILE_PHOTO_BUCKET } from '@/lib/dating'
+import { isMissingTableError } from '@/lib/situation-updates'
 
 export async function DELETE(req: NextRequest) {
   const supabase = await createServerSupabaseClient()
@@ -22,6 +23,11 @@ export async function DELETE(req: NextRequest) {
 
   const notifications = await serviceClient.from('notifications').delete().eq('user_id', user.id)
   if (notifications.error) return jsonError(notifications.error.message, 500)
+
+  const pushSubscriptions = await serviceClient.from('push_subscriptions').delete().eq('user_id', user.id)
+  if (pushSubscriptions.error && !isMissingTableError(pushSubscriptions.error)) {
+    return jsonError(pushSubscriptions.error.message, 500)
+  }
 
   const reports = await serviceClient
     .from('user_reports')

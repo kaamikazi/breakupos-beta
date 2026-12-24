@@ -4,6 +4,7 @@ import { createServerSupabaseClient, createServiceClient } from '@/lib/supabase-
 import { STAGE_VALUES } from '@/lib/domain'
 import { jsonError, parseJson } from '@/lib/api'
 import { omitVault } from '@/lib/vault'
+import { bestStreakBeforeRestart, updateSituationKeepingBest } from '@/lib/situation-updates'
 
 const stageSchema = z.object({
   stage: z.enum(STAGE_VALUES),
@@ -25,7 +26,7 @@ export async function PATCH(
   const serviceClient = createServiceClient()
   const { data: current } = await serviceClient
     .from('situations')
-    .select('stage')
+    .select('*')
     .eq('id', id)
     .eq('user_id', user.id)
     .single()
@@ -43,13 +44,13 @@ export async function PATCH(
     updates.no_contact_started = new Date().toISOString().split('T')[0]
   }
 
-  const { data, error } = await serviceClient
-    .from('situations')
-    .update(updates)
-    .eq('id', id)
-    .eq('user_id', user.id)
-    .select()
-    .single()
+  // Moving into no contact starts a new streak, so remember how long the last one got.
+  const { data, error } = await updateSituationKeepingBest(
+    serviceClient,
+    { situationId: id, userId: user.id },
+    updates,
+    bestStreakBeforeRestart(current)
+  )
 
   if (error) return jsonError(error.message, 500)
 
@@ -64,5 +65,6 @@ export async function PATCH(
     })
   }
 
+  if (!data) return jsonError('Not found', 404)
   return NextResponse.json(omitVault(data))
 }

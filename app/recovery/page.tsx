@@ -1,9 +1,11 @@
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
-import { differenceInDays, parseISO } from 'date-fns'
 import { createServerSupabaseClient, getCurrentUser } from '@/lib/supabase-server'
 import { omitVault } from '@/lib/vault'
 import { Button } from '@/components/ui/button'
+import { RemindersCard } from '@/components/Recovery/RemindersCard'
+import { getVapidPublicKey, isPushConfigured } from '@/lib/push-config'
+import { getBestStreak, getLatestMilestone, getNextMilestone, getStreakDays } from '@/lib/recovery'
 import type { Situation } from '@/types'
 
 export default async function RecoveryPage() {
@@ -51,13 +53,14 @@ export default async function RecoveryPage() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {situations.map(situation => {
-            const streak = situation.no_contact_started
-              ? Math.max(0, differenceInDays(new Date(), parseISO(situation.no_contact_started)))
-              : 0
+            const streak = getStreakDays(situation.no_contact_started)
+            const best = getBestStreak(situation.best_no_contact_streak, streak)
+            const latest = getLatestMilestone(streak)
+            const next = getNextMilestone(streak)
             return (
               <Link
                 key={situation.id}
-                href={`/situation/${situation.id}`}
+                href={`/situation/${situation.id}?tab=recovery`}
                 className="bg-card border border-border rounded-xl p-5 hover:border-emerald-500/40 transition-colors"
               >
                 <div className="flex items-start justify-between gap-4 mb-4">
@@ -70,9 +73,17 @@ export default async function RecoveryPage() {
                   </div>
                   <div className="text-right shrink-0">
                     <div className="text-2xl font-bold text-foreground">{streak}</div>
-                    <div className="text-xs text-emerald-700 dark:text-emerald-300">days</div>
+                    <div className="text-xs text-emerald-700 dark:text-emerald-300">{streak === 1 ? 'day' : 'days'}</div>
+                    {best > streak && <div className="text-xs text-muted-foreground">best {best}</div>}
                   </div>
                 </div>
+                {situation.no_contact_started && (
+                  <p className="mb-2 text-xs text-emerald-700 dark:text-emerald-300">
+                    {latest && `✓ ${latest.label}`}
+                    {latest && next && ' · '}
+                    {next && `${next.days - streak}d to ${next.label}`}
+                  </p>
+                )}
                 <div className="text-sm text-subtle">
                   {(situation.no_contact_reasons ?? [])[0] ?? 'Add a reason your future self can lean on.'}
                 </div>
@@ -81,6 +92,7 @@ export default async function RecoveryPage() {
           })}
         </div>
       )}
+      <RemindersCard publicKey={isPushConfigured() ? getVapidPublicKey() : null} />
     </div>
   )
 }

@@ -2,21 +2,8 @@
 
 import { format, parseISO } from 'date-fns'
 import { AddInteractionForm } from './AddInteractionForm'
+import { INTERACTION_ICONS } from '@/lib/interaction-meta'
 import type { Interaction, InteractionType, Sentiment } from '@/types'
-
-const INTERACTION_ICONS: Record<InteractionType, string> = {
-  message: '💬',
-  date: '📅',
-  call: '📞',
-  ghost: '👻',
-  breadcrumb: '🍞',
-  left_on_read: '👁️',
-  relapse: '↩',
-  boundary: '🧱',
-  conflict: '⚠️',
-  repair: '🧩',
-  stage_change: '➡',
-}
 
 const SENTIMENT_COLORS: Record<Sentiment, string> = {
   positive: 'text-emerald-600 dark:text-emerald-400',

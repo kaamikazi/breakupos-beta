@@ -1,6 +1,6 @@
 'use client'
 
-import { FormEvent, useEffect, useMemo, useState } from 'react'
+import { FormEvent, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
@@ -8,21 +8,38 @@ import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { DATING_LABELS, GENDER_VALUES, INTERESTED_IN_VALUES, PROFILE_PHOTO_MAX_COUNT, RELATIONSHIP_GOAL_VALUES, getOppositeDatingGender, splitInterests, validateProfilePhotoFile } from '@/lib/dating-shared'
 import { loadDatingSchemas } from '@/lib/load-dating-schemas'
+import { clearDrafts, readDraft, saveDraft, type OnboardingDraft } from '@/lib/onboarding-draft'
 
 const steps = ['Basics', 'Goals', 'Interests', 'Photos', 'Safety']
 
-export function DatingOnboardingClient() {
+interface DatingOnboardingClientProps {
+  userId: string
+  /** Photos already uploaded, e.g. before a refresh. */
+  initialPhotoCount: number
+}
+
+const noSubscription = () => () => {}
+
+export function DatingOnboardingClient(props: DatingOnboardingClientProps) {
+  // The saved draft only exists in the browser, so the form starts over with it once hydrated.
+  const hydrated = useSyncExternalStore(noSubscription, () => true, () => false)
+  return hydrated
+    ? <OnboardingForm key="client" {...props} draft={readDraft(props.userId, steps.length)} />
+    : <OnboardingForm key="server" {...props} draft={null} />
+}
+
+function OnboardingForm({ userId, initialPhotoCount, draft }: DatingOnboardingClientProps & { draft: OnboardingDraft | null }) {
   const router = useRouter()
-  const [step, setStep] = useState(1)
-  const [displayName, setDisplayName] = useState('')
-  const [age, setAge] = useState('')
-  const [bio, setBio] = useState('')
-  const [city, setCity] = useState('')
-  const [gender, setGender] = useState('female')
-  const [interestedIn, setInterestedIn] = useState('male')
-  const [relationshipGoal, setRelationshipGoal] = useState('figuring_out')
-  const [interests, setInterests] = useState('')
-  const [photoCount, setPhotoCount] = useState(0)
+  const [step, setStep] = useState(draft?.step ?? 1)
+  const [displayName, setDisplayName] = useState(draft?.displayName ?? '')
+  const [age, setAge] = useState(draft?.age ?? '')
+  const [bio, setBio] = useState(draft?.bio ?? '')
+  const [city, setCity] = useState(draft?.city ?? '')
+  const [gender, setGender] = useState(draft?.gender ?? 'female')
+  const [interestedIn, setInterestedIn] = useState(draft?.interestedIn ?? 'male')
+  const [relationshipGoal, setRelationshipGoal] = useState(draft?.relationshipGoal ?? 'figuring_out')
+  const [interests, setInterests] = useState(draft?.interests ?? '')
+  const [photoCount, setPhotoCount] = useState(initialPhotoCount)
   const [acceptedSafety, setAcceptedSafety] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -30,6 +47,14 @@ export function DatingOnboardingClient() {
   // Fetch the validation schemas in the background once the form is interactive,
   // so submitting never waits on them.
   useEffect(() => { void loadDatingSchemas() }, [])
+
+  useEffect(() => {
+    const next = { step, displayName, age, bio, city, gender, interestedIn, relationshipGoal, interests }
+    // Nothing typed yet: don't store an empty form.
+    if (step === 1 && !displayName && !age && !bio && !city) return
+    saveDraft(userId, next)
+  }, [userId, step, displayName, age, bio, city, gender, interestedIn, relationshipGoal, interests])
+
   const progress = useMemo(() => Math.round((step / steps.length) * 100), [step])
   const updateGender = (value: string) => {
     setGender(value)
@@ -102,6 +127,7 @@ export function DatingOnboardingClient() {
       setError(typeof body?.error === 'string' ? body.error : 'Could not finish onboarding.')
       return
     }
+    clearDrafts()
     router.push('/discover')
     router.refresh()
   }

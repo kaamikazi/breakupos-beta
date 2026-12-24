@@ -1,7 +1,9 @@
 'use client'
 
 import { useState, useCallback, useMemo } from 'react'
+import dynamic from 'next/dynamic'
 import {
+  type CollisionDetection,
   DndContext,
   DragEndEvent,
   KeyboardSensor,
@@ -10,6 +12,7 @@ import {
   useSensor,
   useSensors,
   closestCorners,
+  pointerWithin,
   DragOverlay,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates } from '@dnd-kit/sortable'
@@ -20,6 +23,16 @@ import { STAGES } from '@/types'
 import type { Situation, Stage } from '@/types'
 import { toast } from 'sonner'
 
+const QuickLogDialog = dynamic(() => import('./QuickLogDialog').then(m => m.QuickLogDialog), { ssr: false })
+
+// Drop where the pointer is. closestCorners alone compares corner distances, so a small card
+// in a neighbouring column beats the tall empty column the pointer is actually over. It is
+// still right for keyboard moves, which have no pointer.
+const dropTarget: CollisionDetection = args => {
+  const underPointer = pointerWithin(args)
+  return underPointer.length > 0 ? underPointer : closestCorners(args)
+}
+
 interface PipelineBoardProps {
   initialSituations: Situation[]
 }
@@ -28,6 +41,9 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
   const [situations, setSituations] = useState<Situation[]>(initialSituations)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [query, setQuery] = useState('')
+  const [quickLog, setQuickLog] = useState<Situation | null>(null)
+  // The dialog's code loads on the first tap, then stays mounted for its close animation.
+  const [quickLogUsed, setQuickLogUsed] = useState(false)
 
   const sensors = useSensors(
     // Mouse: start dragging after a small move so clicks still open the card.
@@ -41,6 +57,15 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
       keyboardCodes: { start: ['Space'], cancel: ['Escape'], end: ['Space'] },
     })
   )
+
+  const openQuickLog = useCallback((situation: Situation) => {
+    setQuickLogUsed(true)
+    setQuickLog(situation)
+  }, [])
+
+  const handleLogged = useCallback((id: string, updates: Partial<Situation>) => {
+    setSituations(prev => prev.map(s => s.id === id ? { ...s, ...updates } : s))
+  }, [])
 
   const activeSituation = situations.find(s => s.id === activeId) ?? null
 
@@ -148,7 +173,7 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
       <DndContext
         id="pipeline-board" // stable id avoids SSR/client aria-describedby mismatch
         sensors={sensors}
-        collisionDetection={closestCorners}
+        collisionDetection={dropTarget}
         onDragStart={e => setActiveId(e.active.id as string)}
         onDragEnd={handleDragEnd}
         onDragCancel={() => setActiveId(null)}
@@ -159,6 +184,7 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
               key={stage.id}
               stage={stage}
               situations={getStageSituations(stage.id)}
+              onQuickLog={openQuickLog}
             />
           ))}
         </div>
@@ -170,6 +196,9 @@ export function PipelineBoard({ initialSituations }: PipelineBoardProps) {
           )}
         </DragOverlay>
       </DndContext>
+      {quickLogUsed && (
+        <QuickLogDialog situation={quickLog} onClose={() => setQuickLog(null)} onLogged={handleLogged} />
+      )}
     </>
   )
 }

@@ -39,7 +39,7 @@ export function AdviceCard({ advice }: AdviceCardProps) {
         </span>
       </div>
       <p className="text-xs text-muted-foreground mb-2 italic">&ldquo;{advice.question}&rdquo;</p>
-      <p className="text-sm text-foreground leading-relaxed">{advice.advice}</p>
+      <p className="text-sm text-foreground leading-relaxed whitespace-pre-line">{advice.advice}</p>
     </div>
   )
 }

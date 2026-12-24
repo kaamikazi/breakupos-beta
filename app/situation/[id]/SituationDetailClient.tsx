@@ -383,6 +383,7 @@ export function SituationDetailClient({
             interactions={interactions}
             onSituationUpdate={updateSituationAsync}
             onInteractionAdded={interaction => setInteractions(prev => [interaction, ...prev])}
+            onSituationReplaced={setSituation}
           />
         </TabsContent>
 

@@ -3,6 +3,7 @@
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import { useRouter } from 'next/navigation'
+import { Plus } from 'lucide-react'
 import { differenceInDays, parseISO } from 'date-fns'
 import { HeartMeter } from '@/components/shared/HeartMeter'
 import { getCompatibilityColor } from '@/lib/compatibility'
@@ -11,9 +12,11 @@ import type { Situation, Vibe } from '@/types'
 
 interface SituationCardProps {
   situation: Situation
+  /** Opens the quick log. Left out for the copy shown while dragging. */
+  onQuickLog?: (situation: Situation) => void
 }
 
-export function SituationCard({ situation }: SituationCardProps) {
+export function SituationCard({ situation, onQuickLog }: SituationCardProps) {
   const router = useRouter()
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: situation.id,
@@ -50,6 +53,9 @@ export function SituationCard({ situation }: SituationCardProps) {
       router.push(href)
     }
   }
+
+  // The button sits inside the draggable, clickable card, so keep its events to itself.
+  const stop = (e: React.SyntheticEvent) => e.stopPropagation()
 
   return (
     <div
@@ -90,16 +96,33 @@ export function SituationCard({ situation }: SituationCardProps) {
       {/* Heart meter */}
       <HeartMeter value={situation.emotional_invest} size="sm" />
 
-      {/* Last interaction */}
-      {daysSinceLast !== null && (
-        <div className={`mt-1.5 text-xs ${daysSinceLast > 7 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
-          {daysSinceLast === 0
+      {/* Last interaction and quick log */}
+      <div className="mt-1 flex min-h-8 items-center justify-between gap-2">
+        <span className={`text-xs ${daysSinceLast !== null && daysSinceLast > 7 ? 'text-red-600 dark:text-red-400' : 'text-muted-foreground'}`}>
+          {daysSinceLast === null
+            ? ''
+            : daysSinceLast <= 0
             ? 'Today'
             : daysSinceLast === 1
             ? 'Yesterday'
             : `${daysSinceLast}d ago`}
-        </div>
-      )}
+        </span>
+        {onQuickLog && (
+          <button
+            type="button"
+            aria-label={`Log an interaction with ${situation.name}`}
+            title="Quick log"
+            onClick={e => { stop(e); onQuickLog(situation) }}
+            onPointerDown={stop}
+            onMouseDown={stop}
+            onTouchStart={stop}
+            onKeyDown={stop}
+            className="-mb-1 -mr-1 inline-flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-pink-500/10 hover:text-pink-700 dark:hover:text-pink-300"
+          >
+            <Plus className="size-4" aria-hidden="true" />
+          </button>
+        )}
+      </div>
 
       {/* Top red flag */}
       {topRedFlag && (

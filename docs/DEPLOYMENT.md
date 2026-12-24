@@ -22,6 +22,10 @@ Use `.env.example` as the source template for local setup.
 | `NEXT_PUBLIC_BETA_FEEDBACK_URL` | Beta | Optional public feedback form URL shown in the app nav |
 | `ADMIN_EMAILS` | Safety | Comma-separated admin emails allowed to access `/admin/reports` |
 | `VAULT_ENCRYPTION_KEY` | Yes | 32-byte key (`openssl rand -base64 32`) that encrypts the per-situation Private Vault at rest. Keep it secret and backed up: losing it makes stored vaults unreadable |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Reminders | Public web push key. Generate the pair with `npx web-push generate-vapid-keys`. Set it before building: it is compiled into the app |
+| `VAPID_PRIVATE_KEY` | Reminders | Private half of the pair. Server-only. Replacing the pair turns reminders off for everyone who had them on |
+| `VAPID_SUBJECT` | Reminders | `mailto:` or `https:` address where push services can reach you |
+| `CRON_SECRET` | Reminders | Protects `/api/cron/*`. The daily reminder job refuses to run without it |
 
 ## Supabase Setup
 
@@ -162,5 +166,5 @@ Use `docs/BETA_CHECKLIST.md` for the full private beta checklist. Minimum smoke 
 - Profile boost is a documented placeholder and does not change ranking yet.
 - Dating compatibility previews are heuristic, not scientific or therapeutic assessments.
 - Verification status is a placeholder and does not perform real identity checks.
-- Notifications are in-app only. Add email/push providers later.
+- Match, message and report notifications are in-app only. Push is used only for opt-in no-contact milestone reminders, sent once a day by `/api/cron/recovery-reminders` (16:17 UTC, see `vercel.json`).
 - Anti-spam rules are intentionally simple and should be expanded with production telemetry.

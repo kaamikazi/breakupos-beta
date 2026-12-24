@@ -20,6 +20,8 @@ What works:
 - Discovery, like/pass, daily like limits, and matches
 - Match chat with participant-only access, soft delete, read receipts, block/report safety behavior, and Realtime/polling fallback notes
 - In-app notifications for matches, messages, report updates, and weekly summaries
+- Installable app with optional push reminders on no-contact milestone days, discreet by default
+- Do Not Text screen with a 20-minute countdown and the user's own reasons, one tap from any page
 - Admin report review for configured admin emails
 - Breakup OS situation tracking, advisor, analyzer, recovery mode, analytics, reports, weekly summaries, export, and delete-all
 
@@ -140,6 +142,10 @@ Open `http://localhost:3000`.
 | `BETA_ACCESS_CODE` | Beta | Server-side private beta access code |
 | `NEXT_PUBLIC_BETA_FEEDBACK_URL` | Beta | Optional public feedback form URL shown in the app nav |
 | `VAULT_ENCRYPTION_KEY` | Yes | 32-byte key (`openssl rand -base64 32`) that encrypts the per-situation Private Vault at rest. Keep it secret and backed up: losing it makes stored vaults unreadable |
+| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | Reminders | Public web push key. Generate the pair with `npx web-push generate-vapid-keys`. Set it before building: it is compiled into the app |
+| `VAPID_PRIVATE_KEY` | Reminders | Private half of the pair. Server-only. Replacing the pair turns reminders off for everyone who had them on |
+| `VAPID_SUBJECT` | Reminders | `mailto:` or `https:` address where push services can reach you |
+| `CRON_SECRET` | Reminders | Protects `/api/cron/*`. The daily reminder job refuses to run without it |
 
 ## Database Setup
 
@@ -230,7 +236,7 @@ npm.cmd run build
 - Dating onboarding lives at `/dating/onboarding`; incomplete dating users are redirected there before discovery.
 - Verification is a trust badge placeholder only: users can request review, but real selfie/video or ID verification is still TODO.
 - Messaging has simple anti-spam checks for repeated identical messages and obvious low-effort spam.
-- Notifications are in-app only for new matches, new messages, report status changes, and weekly summaries. Email/push is a future integration.
+- Notifications are in-app only for new matches, new messages, report status changes, and weekly summaries. Push covers opt-in no-contact milestone reminders only; email is a future integration.
 - Profile photos upload to the Supabase `profile-photos` bucket. The beta uses public URLs for simple discovery rendering; storage paths are not exposed in public discovery/chat payloads.
 - `/admin/reports` is gated by `ADMIN_EMAILS` and supports basic report status review.
 - Destructive delete-all requires an explicit confirmation payload.
@@ -251,7 +257,7 @@ npm.cmd run build
 - Real profile boost ranking implementation
 - Full who-liked-you profile reveal UX for Pro
 - Selfie/video verification workflow
-- Email and push notification providers
+- Email notification provider
 - Formal unit tests for scoring and API validation
 - Observability for AI latency, Stripe events, and route errors
 - Mobile navigation polish after real-device testing

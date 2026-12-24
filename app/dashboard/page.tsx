@@ -5,6 +5,8 @@ import { PipelineBoard } from '@/components/Pipeline/PipelineBoard'
 import { DashboardHeader } from './DashboardHeader'
 import { WeeklySummaryWidget } from '@/components/Dashboard/WeeklySummaryWidget'
 import { OnboardingGuide } from '@/components/Dashboard/OnboardingGuide'
+import { SampleBanner } from '@/components/Dashboard/SampleBanner'
+import { isSampleSituation } from '@/lib/sample-situation'
 import { ensureProfileForUser } from '@/lib/quota'
 import type { Situation, Profile, WeeklySummary } from '@/types'
 
@@ -25,6 +27,8 @@ export default async function DashboardPage() {
   // The pipeline never shows the vault, so it doesn't leave the server.
   const sits = ((situations ?? []) as Situation[]).map(omitVault)
 
+  const sample = sits.find(isSampleSituation)
+
   return (
     <div className="max-w-[1600px] mx-auto px-4 py-6">
       <DashboardHeader
@@ -36,7 +40,9 @@ export default async function DashboardPage() {
         isPro={prof?.plan === 'pro'}
       />
       {sits.length === 0 && <OnboardingGuide />}
-      <PipelineBoard initialSituations={sits} />
+      {sample && <SampleBanner situationId={sample.id} />}
+      {/* The board keeps its own copy; start it again when situations are added or removed. */}
+      <PipelineBoard key={sits.map(s => s.id).sort().join()} initialSituations={sits} />
     </div>
   )
 }

@@ -2,10 +2,14 @@
 
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
-import { Bell, ChevronDown, Eye, EyeOff, LogOut, Menu, X } from 'lucide-react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { toast } from 'sonner'
+import { Bell, ChevronDown, Download, Eye, EyeOff, LogOut, Menu, MessageCircleOff, X } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { LazyDoNotTextDialog, preloadDoNotText } from '@/components/Recovery/LazyDoNotTextDialog'
+import { isPauseRunning, onPauseFinished, startPause, subscribePause } from '@/lib/do-not-text'
+import { canInstall, promptInstall, subscribeInstall } from '@/lib/install-prompt'
 import { ThemeSegmented, ThemeToggle } from '@/components/shared/ThemeToggle'
 import type { Profile } from '@/types'
 
@@ -87,6 +91,9 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
+  const [doNotTextOpen, setDoNotTextOpen] = useState(false)
+  const pauseRunning = useSyncExternalStore(subscribePause, isPauseRunning, () => false)
+  const installable = useSyncExternalStore(subscribeInstall, canInstall, () => false)
   const moreRef = useRef<HTMLDivElement>(null)
   const [panicHidden, setPanicHidden] = useState(() =>
     typeof window !== 'undefined' && localStorage.getItem('breakupos-panic-hide') === 'true'
@@ -133,6 +140,23 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
     return () => { document.body.style.overflow = previous }
   }, [mobileOpen])
 
+  // If the Do Not Text screen was closed, say when the 20 minutes are up.
+  useEffect(() => {
+    if (doNotTextOpen) return
+    return onPauseFinished(() => {
+      toast.success('20 minutes are up', {
+        description: 'You waited it out. How does it feel now?',
+        duration: Infinity, // the phone may be face down; keep it until it is seen
+      })
+    })
+  }, [doNotTextOpen])
+
+  const openDoNotText = () => {
+    if (!isPauseRunning()) startPause()
+    setMobileOpen(false)
+    setDoNotTextOpen(true)
+  }
+
   const togglePanic = () => {
     const next = !panicHidden
     setPanicHidden(next)
@@ -142,6 +166,8 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
 
   const handleSignOut = async () => {
     setSigningOut(true)
+    // Don't leave this account's drafts or reminders on a device someone else may use next.
+    await import('@/lib/device-data').then(m => m.clearDeviceData()).catch(() => undefined)
     // Loaded on demand: the Supabase browser client is ~60 kB gzipped and sign-out is
     // the only thing the navbar needs it for, so it shouldn't ship with every page.
     const { createClient } = await import('@/lib/supabase')
@@ -235,6 +261,20 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
               {profile.plan === 'pro' && (
                 <span className="hidden sm:inline text-xs text-cyan-600 dark:text-cyan-400 font-medium">PRO</span>
               )}
+              <button
+                type="button"
+                onClick={openDoNotText}
+                onPointerEnter={preloadDoNotText}
+                onFocus={preloadDoNotText}
+                title="Do Not Text: 20-minute pause"
+                aria-label={pauseRunning ? 'Do Not Text, timer running' : 'Do Not Text'}
+                className={`relative inline-flex size-8 items-center justify-center rounded-md transition-colors hover:bg-muted/50 ${
+                  pauseRunning ? 'text-pink-600 dark:text-pink-400' : 'text-subtle hover:text-foreground'
+                }`}
+              >
+                <MessageCircleOff className="size-4" aria-hidden="true" />
+                {pauseRunning && <span className="absolute right-0.5 top-0.5 size-2 rounded-full bg-pink-500 motion-safe:animate-pulse" aria-hidden="true" />}
+              </button>
               <Link
                 href="/notifications"
                 aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
@@ -298,6 +338,19 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
           id="mobile-nav"
           className="lg:hidden fixed inset-x-0 top-14 bottom-0 overflow-y-auto border-t border-border bg-background px-4 pb-8 pt-4 animate-in fade-in-0 slide-in-from-top-2 duration-150"
         >
+          <button
+            type="button"
+            onClick={openDoNotText}
+            className="mb-6 flex w-full items-center gap-3 rounded-xl border border-pink-500/30 bg-pink-500/10 p-4 text-left"
+          >
+            <MessageCircleOff className="size-5 shrink-0 text-pink-600 dark:text-pink-400" aria-hidden="true" />
+            <span>
+              <span className="block font-medium text-foreground">Do Not Text</span>
+              <span className="block text-sm text-subtle">
+                {pauseRunning ? 'Your 20 minutes are running' : 'About to message them? Take 20 minutes'}
+              </span>
+            </span>
+          </button>
           <div className="grid grid-cols-2 gap-x-4 gap-y-6">
             {MOBILE_GROUPS.map(group => (
               <div key={group.title}>
@@ -327,6 +380,12 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
             <p className="px-1 text-xs font-medium uppercase tracking-wider text-muted-foreground">Appearance</p>
             <ThemeSegmented />
             <div className="h-2" aria-hidden="true" />
+            {installable && (
+              <Button variant="outline" className="w-full border-input text-soft" onClick={() => void promptInstall()}>
+                <Download className="size-4" aria-hidden="true" />
+                Install app
+              </Button>
+            )}
             {profile.plan === 'free' && (
               <Link href="/pricing" className={cn(buttonVariants(), 'w-full bg-pink-500 hover:bg-pink-600 text-white')}>
                 Upgrade to Pro
@@ -354,6 +413,7 @@ export function Navbar({ profile, unreadCount = 0 }: NavbarProps) {
           </div>
         </div>
       )}
+      {profile && <LazyDoNotTextDialog open={doNotTextOpen} onOpenChange={setDoNotTextOpen} />}
     </nav>
   )
 }

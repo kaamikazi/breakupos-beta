@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { AdviceCard } from './AdviceCard'
+import { AdviceDraft } from './AdviceDraft'
 import { PlanGate } from '@/components/shared/PlanGate'
 import { InlineAlert } from '@/components/shared/InlineAlert'
 import { toast } from 'sonner'
+import { readAdvisorEvents } from '@/lib/advisor-stream'
 import type { AIAdvice, AdviceType, AdvisorMode, AdvisorTone } from '@/types'
 
 const QUICK_PROMPTS: { label: string; question: string; type: AdviceType; mode: AdvisorMode }[] = [
@@ -31,6 +33,9 @@ const MODE_LABELS: Record<AdvisorMode, string> = {
   analyze_message: 'Analyze this message',
 }
 
+/** An error whose message can be shown as is. */
+class AdvisorRequestError extends Error {}
+
 interface AdvisorChatProps {
   situationId: string
   isPro: boolean
@@ -45,6 +50,8 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
   const [mode, setMode] = useState<AdvisorMode>('advice')
   const [advice, setAdvice] = useState<AIAdvice[]>(initialAdvice)
   const [loading, setLoading] = useState(false)
+  // The answer being written, or one that was cut off before it could be saved.
+  const [draft, setDraft] = useState<{ question: string; text: string; failed: boolean } | null>(null)
 
   const askAdvisor = async (q: string, type: AdviceType, selectedMode = mode) => {
     if (!q.trim()) return
@@ -54,6 +61,7 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
     }
 
     setLoading(true)
+    setDraft({ question: q, text: '', failed: false })
     try {
       const res = await fetch('/api/advisor', {
         method: 'POST',
@@ -67,15 +75,28 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
           message_text: messageText,
         }),
       })
-      const data = await res.json()
-      if (!res.ok) {
-        toast.error(data.error ?? 'Failed to get advice')
-        return
+      if (!res.ok || !res.body) {
+        const data = await res.json().catch(() => null)
+        throw new AdvisorRequestError(typeof data?.error === 'string' ? data.error : 'Failed to get advice')
       }
-      setAdvice(prev => [data, ...prev])
-      setQuestion('')
-    } catch {
-      toast.error('Advisor unavailable right now')
+      let saved = false
+      for await (const event of readAdvisorEvents(res.body)) {
+        if (event.type === 'delta') {
+          setDraft(prev => prev && { ...prev, text: prev.text + event.text })
+        } else if (event.type === 'error') {
+          throw new AdvisorRequestError(event.error)
+        } else {
+          saved = true
+          setAdvice(prev => [event.advice, ...prev])
+          setDraft(null)
+          setQuestion('')
+        }
+      }
+      if (!saved) throw new AdvisorRequestError('The connection dropped before the answer finished.')
+    } catch (error) {
+      toast.error(error instanceof AdvisorRequestError ? error.message : 'Advisor unavailable right now')
+      // Keep whatever was already written on screen; clear an empty one.
+      setDraft(prev => (prev?.text ? { ...prev, failed: true } : null))
     } finally {
       setLoading(false)
     }
@@ -177,10 +198,12 @@ export function AdvisorChat({ situationId, isPro, initialAdvice }: AdvisorChatPr
               className="bg-pink-500 hover:bg-pink-600 text-white"
               size="sm"
             >
-              {loading ? 'Thinking...' : 'Ask Advisor'}
+              {loading ? (draft?.text ? 'Writing...' : 'Thinking...') : 'Ask Advisor'}
             </Button>
           </div>
         </div>
+
+        {draft && <AdviceDraft {...draft} />}
 
         {advice.length > 0 && (
           <div className="space-y-3">

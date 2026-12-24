@@ -66,6 +66,7 @@ export interface Database {
           no_contact_started: string | null
           no_contact_reasons: string[]
           recovery_milestones: string[]
+          best_no_contact_streak: number | null
           memory_summary: string | null
           private_vault: string
           match_id: string | null
@@ -92,6 +93,7 @@ export interface Database {
           no_contact_started?: string | null
           no_contact_reasons?: string[]
           recovery_milestones?: string[]
+          best_no_contact_streak?: number | null
           memory_summary?: string | null
           private_vault?: string
           match_id?: string | null
@@ -118,6 +120,7 @@ export interface Database {
           no_contact_started?: string | null
           no_contact_reasons?: string[]
           recovery_milestones?: string[]
+          best_no_contact_streak?: number | null
           memory_summary?: string | null
           private_vault?: string
           match_id?: string | null
@@ -516,6 +519,39 @@ export interface Database {
           updated_at?: string
           deleted_at?: string | null
           read_at?: string | null
+        }
+        Relationships: []
+      }
+      push_subscriptions: {
+        Row: {
+          id: string
+          user_id: string
+          endpoint: string
+          p256dh: string
+          auth: string
+          discreet: boolean
+          last_sent_on: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          user_id: string
+          endpoint: string
+          p256dh: string
+          auth: string
+          discreet?: boolean
+          last_sent_on?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          user_id?: string
+          endpoint?: string
+          p256dh?: string
+          auth?: string
+          discreet?: boolean
+          last_sent_on?: string | null
+          created_at?: string
         }
         Relationships: []
       }

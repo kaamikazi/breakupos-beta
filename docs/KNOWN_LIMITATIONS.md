@@ -14,7 +14,10 @@ Breakup OS Dating is private-beta software. These limitations should be understo
 ## Product Behavior
 
 - OCR is placeholder/manual fallback. Users must paste extracted text if no OCR provider is configured.
-- Email and push notifications are not implemented. Notifications are in-app only.
+- Email notifications are not implemented. Push is limited to opt-in no-contact milestone reminders; everything else is in-app only.
+- Milestone reminders go out once a day at one time for everyone (16:17 UTC), so the local hour depends on where someone lives. If a day's job fails, that day's reminder is skipped.
+- Reminder text is discreet by default, but the device may still show the app's name next to it.
+- On iPhone and iPad, reminders only work after adding the app to the home screen.
 - Moderation is basic. Admins can review reports, update status, add notes, and use simple block actions, but there is no full moderation queue workflow yet.
 - Relationship reports are printable HTML, not server-rendered PDFs.
 - Profile boost is a placeholder and does not change ranking.

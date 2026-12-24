@@ -19,6 +19,7 @@ Use this checklist immediately before sending private beta invites.
 - [ ] Dating tables exist.
 - [ ] Messaging table exists.
 - [ ] Notifications table exists.
+- [ ] `push_subscriptions` table and `situations.best_no_contact_streak` column exist (rerun `supabase/schema.sql`).
 - [ ] Admin report fields exist.
 - [ ] Storage bucket `profile-photos` exists.
 - [ ] Storage upload policy allows users to manage only their own photos.

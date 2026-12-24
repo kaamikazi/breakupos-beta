@@ -1,12 +1,28 @@
 'use client'
 
 import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { LazySituationForm, preloadSituationForm } from '@/components/Situation/LazySituationForm'
 import { InlineAlert } from '@/components/shared/InlineAlert'
 
 export function OnboardingGuide() {
+  const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [addingSample, setAddingSample] = useState(false)
+
+  const addSample = async () => {
+    setAddingSample(true)
+    try {
+      const res = await fetch('/api/situations/sample', { method: 'POST' })
+      if (!res.ok) throw new Error()
+      router.refresh() // the guide gives way to the board once this lands
+    } catch {
+      toast.error('Could not add the sample')
+      setAddingSample(false)
+    }
+  }
 
   return (
     <section className="mb-6 rounded-xl border border-border bg-card p-5">
@@ -20,13 +36,18 @@ export function OnboardingGuide() {
             A situation is any connection you want to understand: a talking stage, date, ex, ghost, or no-contact recovery case. Start lightweight; you can add flags, notes, and interactions later.
           </p>
         </div>
-        <Button
-          onClick={() => setOpen(true)}
-          onPointerEnter={preloadSituationForm}
-          onFocus={preloadSituationForm}
-          className="bg-pink-500 text-white hover:bg-pink-600">
-          Create first situation
-        </Button>
+        <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
+          <Button variant="outline" onClick={addSample} disabled={addingSample} className="border-input text-soft">
+            {addingSample ? 'Adding...' : 'Look around with a sample'}
+          </Button>
+          <Button
+            onClick={() => setOpen(true)}
+            onPointerEnter={preloadSituationForm}
+            onFocus={preloadSituationForm}
+            className="bg-pink-500 text-white hover:bg-pink-600">
+            Create first situation
+          </Button>
+        </div>
       </div>
       <div className="mt-5 grid grid-cols-1 gap-3 md:grid-cols-3">
         <InlineAlert tone="info" title="Interaction examples">

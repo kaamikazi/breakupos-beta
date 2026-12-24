@@ -8,9 +8,10 @@ import type { Situation, Stage } from '@/types'
 interface PipelineColumnProps {
   stage: { id: Stage; label: string; emoji: string; emptyMessage: string }
   situations: Situation[]
+  onQuickLog: (situation: Situation) => void
 }
 
-export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
+export function PipelineColumn({ stage, situations, onQuickLog }: PipelineColumnProps) {
   const { setNodeRef, isOver } = useDroppable({ id: stage.id })
 
   const avgCompat = situations.length
@@ -51,7 +52,7 @@ export function PipelineColumn({ stage, situations }: PipelineColumnProps) {
           ) : (
             <div className="flex flex-col gap-2">
               {situations.map(sit => (
-                <SituationCard key={sit.id} situation={sit} />
+                <SituationCard key={sit.id} situation={sit} onQuickLog={onQuickLog} />
               ))}
             </div>
           )}
